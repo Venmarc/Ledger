@@ -10,11 +10,9 @@ type PaymentMethodSelectProps = {
   disabled?: boolean
   className?: string
   label?: string
-  /** Allow clearing selection */
   optional?: boolean
 }
 
-/** Horizontal payment chips — labeled, not icon-only. */
 export function PaymentMethodSelect({
   value,
   onChange,

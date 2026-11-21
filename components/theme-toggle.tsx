@@ -4,10 +4,6 @@ import React, { useCallback, useSyncExternalStore } from 'react'
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from './theme-provider'
 
-/**
- * Theme toggle. Renders a stable shell on the server, then attaches
- * handlers after mount so hydration never fights localStorage.
- */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
   const mounted = useSyncExternalStore(
@@ -28,7 +24,6 @@ export function ThemeToggle() {
       aria-pressed={mounted ? theme === 'dark' : undefined}
       suppressHydrationWarning
     >
-      {/* Prefer dark-mode sun as default so SSR matches default data-theme="dark" */}
       {(!mounted || theme === 'dark') ? (
         <Sun className="h-5 w-5 transition-transform duration-150 md:h-[18px] md:w-[18px]" />
       ) : (

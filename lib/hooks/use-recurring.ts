@@ -20,11 +20,6 @@ function invalidateRecurring(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.recurring.all() })
 }
 
-/**
- * Confirming/skipping advances next_date, so a template can move off the due
- * list; confirming also creates a real transaction, which affects budget
- * actuals, the month summary, and every analytics section.
- */
 function invalidateAfterConfirm(
   queryClient: ReturnType<typeof useQueryClient>
 ) {
@@ -35,7 +30,6 @@ function invalidateAfterConfirm(
   void queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all() })
 }
 
-/** "All Templates" list — active-not-due + inactive (dimmed). */
 export function useRecurringTemplates() {
   return useQuery({
     queryKey: queryKeys.recurring.list(),
@@ -47,7 +41,6 @@ export function useRecurringTemplates() {
   })
 }
 
-/** "Due Now" list — active templates with next_date <= today. */
 export function useDueRecurringTemplates() {
   return useQuery({
     queryKey: queryKeys.recurring.due(),

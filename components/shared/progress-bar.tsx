@@ -11,11 +11,9 @@ import {
 import { prefersReducedMotion } from '@/lib/motion'
 
 type ProgressBarProps = {
-  /** actual / limit */
   ratio: number
   variant?: 'budget' | 'goal'
   className?: string
-  /** Accessible name, e.g. "Transport budget" */
   label?: string
 }
 

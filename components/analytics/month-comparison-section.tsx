@@ -36,9 +36,6 @@ export function MonthComparisonSection({
     isFetching,
   } = useMonthComparison(monthKey)
 
-  // keepPreviousData can hold last month's non-null comparison while this
-  // month's (possibly null) result is in flight — treat that as loading so
-  // the section doesn't flash stale content before hiding/updating.
   if (isLoading || (isPlaceholderData && isFetching)) {
     return <MonthComparisonSkeleton className={className} />
   }

@@ -1,19 +1,3 @@
-/**
- * Configure Clerk JWT template "supabase" with Supabase's HS256 JWT secret.
- *
- * Pause/resume does NOT wipe schema. This fixes the auth bridge when the
- * template is missing or signed with Clerk's default key (Supabase rejects it).
- *
- * Usage:
- *   SUPABASE_JWT_SECRET="your-legacy-jwt-secret" \
- *     node scripts/setup-clerk-supabase-jwt.mjs
- *
- * Get the secret from:
- *   Supabase Dashboard → Project Settings → API → JWT Settings → JWT Secret
- *   (sometimes labeled "Legacy JWT secret")
- *
- * Requires CLERK_SECRET_KEY in env or .env.local
- */
 import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -54,7 +38,6 @@ const claims = {
   aud: 'authenticated',
   role: 'authenticated',
   email: '{{user.primary_email_address}}',
-  // Clerk user id is already in `sub` by default for session tokens
 }
 
 const headers = {
@@ -76,7 +59,7 @@ async function main() {
   const body = {
     name: 'supabase',
     claims,
-    lifetime: 60 * 60, // 1 hour
+    lifetime: 60 * 60,
     allowed_clock_skew: 5,
     custom_signing_key: true,
     signing_algorithm: 'HS256',

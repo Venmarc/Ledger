@@ -50,10 +50,6 @@ function toMonthKey(monthKeyOrDate: string): string {
   return monthKeyOrDate.slice(0, 7)
 }
 
-/**
- * Mutations only allowed for the current Lagos calendar month.
- * Returns fail message or null if allowed.
- */
 function mutationMonthError(monthKeyOrDate: string): string | null {
   const key = toMonthKey(monthKeyOrDate)
   const current = currentMonthKey()

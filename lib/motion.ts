@@ -1,5 +1,3 @@
-/** Shared motion helpers — Rules on UI Polish. */
-
 export const EASE = {
   smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
   out: 'cubic-bezier(0.17, 1, 0.32, 1)',

@@ -29,12 +29,7 @@ const navItems = [
   { label: 'Settings', href: '/settings', icon: Settings },
 ]
 
-/**
- * Fixed icon rail: icons keep a constant left inset whether collapsed or expanded.
- * Only the container width + label text expand toward the right — never
- * justify-center (that caused ~96px icon drift mid-collapse).
- */
-const ICON_INSET = 'pl-3.5' // 14px — matches collapsed icon optical center
+const ICON_INSET = 'pl-3.5'
 
 export function Sidebar() {
   const pathname = usePathname()
@@ -74,9 +69,6 @@ export function Sidebar() {
       </button>
 
       <div className="flex min-h-0 flex-1 flex-col space-y-6 overflow-hidden">
-        {/* Logo band: fixed 64px height matches TopBar's h-16 so the logo's
-            vertical center lines up with the topbar's bottom border across
-            the sidebar/topbar boundary — never centered horizontally. */}
         <div className={cn('flex h-16 shrink-0 items-center', ICON_INSET, 'pr-3.5')}>
           <Logo showText={!isCollapsed} size={28} />
         </div>
@@ -102,7 +94,6 @@ export function Sidebar() {
                   href={item.href}
                   aria-label={item.label}
                   className={cn(
-                    // Always start-aligned — icons never re-center on collapse
                     'flex items-center gap-3 rounded-md py-2.5 text-sm',
                     ICON_INSET,
                     'pr-3.5',
@@ -119,7 +110,6 @@ export function Sidebar() {
                       isActive ? 'text-azure' : 'text-text-secondary'
                     )}
                   />
-                  {/* Label clips in place; width of rail grows rightward only */}
                   <span
                     className={cn(
                       'min-w-0 truncate whitespace-nowrap',

@@ -14,9 +14,6 @@ export function TopCategoriesSection({
   monthKey: string
   className?: string
 }) {
-  // Same query key as CategoryBreakdownSection — TanStack Query dedupes to a
-  // single network request. Do not lift this into props; both sections read
-  // independently on purpose (PAGE_SPECS §10 "sections load independently").
   const {
     data: breakdown,
     isLoading,

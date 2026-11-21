@@ -1,28 +1,3 @@
-/**
- * Capture 26 mobile screenshots of Ledger — 13 routes × 2 themes (dark + light).
- *
- * Layout: 4 batches (2 themes × 2 auth states).
- *   - Public + logged-out: /sign-in, /sign-up — must be captured BEFORE loading
- *     the storageState, otherwise Clerk redirects to /dashboard for the
- *     authenticated user.
- *   - Protected + logged-in: the remaining 11 routes.
- *
- * Prerequisite: scripts/storageState.json from `export-storage-state.mjs`.
- *
- * Run in /home/redmane/Documents/Port-Sites/Category-5/Ledger:
- *   node scripts/capture-mobile-screenshots.mjs
- *
- * Output (overwrites any existing files):
- *   public/mobile-dark-{route}.png
- *   public/mobile-light-{route}.png
- *
- * Conventions:
- *   - Brave browser, incognito, no extensions (matches ~/.agents/playwright-core).
- *   - 375px viewport (iPhone SE / standard mobile breakpoint).
- *   - networkidle wait per route so async data has settled.
- *   - Theme toggled via localStorage['ledger-theme']; the inline script in
- *     app/layout.tsx reads this on first paint, so dark/light swap is immediate.
- */
 import { chromium } from '../../../../../.agents/playwright-core/node_modules/playwright/index.mjs';
 import { mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
@@ -42,7 +17,6 @@ const PUBLIC_ROUTES = [
 const PROTECTED_ROUTES = [
   { name: 'dashboard', path: '/dashboard' },
   { name: 'transactions', path: '/transactions' },
-  // Sampled 2026-08-16 transaction (most recent at time of capture) and Washing Machine goal.
   { name: 'transaction-detail', path: '/transactions/a07b4f9e-8419-4535-91eb-a820c71e6636' },
   { name: 'budgets', path: '/budgets' },
   { name: 'goals', path: '/goals' },
@@ -57,9 +31,6 @@ const PROTECTED_ROUTES = [
 const THEMES = ['dark', 'light'];
 
 async function captureBatch(context, theme, routes) {
-  // Set theme on every page navigation BEFORE the page's scripts run, so first
-  // paint is already in the correct theme (matches the inline script in
-  // app/layout.tsx reading localStorage synchronously).
   await context.addInitScript((t) => {
     try { window.localStorage.setItem('ledger-theme', t); } catch {}
   }, theme);
@@ -94,7 +65,6 @@ const browser = await chromium.launch({
 
 await mkdir(PUBLIC_DIR, { recursive: true });
 
-// --- Batch 1+2: public routes, logged-out (no storageState) ---
 for (const theme of THEMES) {
   const context = await browser.newContext({
     viewport: { width: 375, height: 812 },
@@ -106,7 +76,6 @@ for (const theme of THEMES) {
   await context.close();
 }
 
-// --- Batch 3+4: protected routes, logged-in (storageState loaded) ---
 const authedContext = await browser.newContext({
   viewport: { width: 375, height: 812 },
   storageState: STORAGE_STATE_PATH,

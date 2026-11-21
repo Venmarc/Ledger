@@ -3,22 +3,15 @@
 import React, { useCallback, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-/** Rest position: bottom-center of the card (glossary option — not a separate effect). */
 const REST_X = 50
 const REST_Y = 78
 
 interface CursorGlowCardProps {
   className?: string
   children?: React.ReactNode
-  /** Accessible name when the card is decorative/empty */
   'aria-label'?: string
 }
 
-/**
- * [Depth] Warm glow on a card that sticks to the cursor (fin.com)
- * + Rest Position option: eases back to starting spot on leave.
- * Azure, soft, noticeability over decoration. Hidden on coarse pointers.
- */
 export function CursorGlowCard({
   className,
   children,
@@ -36,7 +29,6 @@ export function CursorGlowCard({
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // Coarse pointers never track (CSS also hides the spot)
       if (e.pointerType === 'touch') return
       const el = cardRef.current
       if (!el) return
@@ -54,7 +46,6 @@ export function CursorGlowCard({
     (e: React.PointerEvent<HTMLDivElement>) => {
       if (e.pointerType === 'touch') return
       setTracking(true)
-      // Immediate snap on enter — no lag in base form
       const el = cardRef.current
       if (!el) return
       const rect = el.getBoundingClientRect()
@@ -68,7 +59,6 @@ export function CursorGlowCard({
 
   const handlePointerLeave = useCallback(() => {
     setTracking(false)
-    // Ease back to rest (transition enabled when not tracking)
     setSpot(REST_X, REST_Y)
   }, [setSpot])
 

@@ -11,7 +11,6 @@ import {
 import { currentMonthKey } from '@/lib/dates'
 import { queryKeys } from '@/lib/query-keys'
 
-/** INCOME VS EXPENSES section. */
 export function useMonthIncomeExpense(monthKey: string = currentMonthKey()) {
   return useQuery({
     queryKey: queryKeys.analytics.incomeExpense(monthKey),
@@ -24,7 +23,6 @@ export function useMonthIncomeExpense(monthKey: string = currentMonthKey()) {
   })
 }
 
-/** SPENDING BY CATEGORY + TOP SPENDING CATEGORIES (top-5 = breakdown.slice(0,5) in component). */
 export function useCategoryBreakdown(monthKey: string = currentMonthKey()) {
   return useQuery({
     queryKey: queryKeys.analytics.breakdown(monthKey),
@@ -37,7 +35,6 @@ export function useCategoryBreakdown(monthKey: string = currentMonthKey()) {
   })
 }
 
-/** MONTH-OVER-MONTH. Returns null when not enough data — component hides section. */
 export function useMonthComparison(monthKey: string = currentMonthKey()) {
   return useQuery({
     queryKey: queryKeys.analytics.comparison(monthKey),
@@ -50,7 +47,6 @@ export function useMonthComparison(monthKey: string = currentMonthKey()) {
   })
 }
 
-/** MONEY LEAKS. Component hides section when `data === null` (no active budgets). */
 export function useMoneyLeaks(monthKey: string = currentMonthKey()) {
   return useQuery({
     queryKey: queryKeys.analytics.leaks(monthKey),
@@ -63,7 +59,6 @@ export function useMoneyLeaks(monthKey: string = currentMonthKey()) {
   })
 }
 
-/** DAILY TREND. Component hides section when month has no expense transactions. */
 export function useDailyTrend(monthKey: string = currentMonthKey()) {
   return useQuery({
     queryKey: queryKeys.analytics.trend(monthKey),

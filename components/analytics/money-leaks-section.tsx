@@ -30,9 +30,6 @@ export function MoneyLeaksSection({
     isFetching,
   } = useMoneyLeaks(monthKey)
 
-  // keepPreviousData can hold last month's MoneyLeak[] while this month's
-  // (possibly null — no budgets) result is in flight. Without this guard the
-  // section briefly shows stale leak cards before snapping to hidden.
   if (isLoading || (isPlaceholderData && isFetching)) {
     return <MoneyLeaksSkeleton className={className} />
   }
@@ -46,8 +43,6 @@ export function MoneyLeaksSection({
     )
   }
 
-  // null (no active budgets) or undefined (query hasn't resolved yet) → hidden.
-  // Empty array is truthy and falls through to the "no leaks" empty state below.
   if (!leaks) return null
 
   return (

@@ -32,10 +32,6 @@ import { useQuickAddDraftStore, useUIStore } from '@/lib/store'
 import { formatNGN } from '@/lib/utils'
 import type { PaymentMethod, TransactionType } from '@/lib/types/database'
 
-/**
- * Primary logging flow (APP_FLOW FLOW 1).
- * Draft isolated in ledger-quick-add-draft — never used for edit.
- */
 export function QuickAddSheet() {
   const open = useUIStore((s) => s.quickAddOpen)
   const setQuickAddOpen = useUIStore((s) => s.setQuickAddOpen)
@@ -62,8 +58,6 @@ export function QuickAddSheet() {
   const { data: profile } = useProfile()
   const createMutation = useCreateTransaction()
 
-  // Focus amount when sheet opens — delay past Vaul's focus trap so the input
-  // receives focus, not the whole drawer panel (avoids full-panel orange ring).
   React.useEffect(() => {
     if (open && !wasOpen.current) {
       setMruIds(getMruCategoryIds())

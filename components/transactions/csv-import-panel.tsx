@@ -44,7 +44,6 @@ export function CsvImportPanel({ onSuccess, onBack }: CsvImportPanelProps) {
       setPreview(null)
       setReadError('Could not read that CSV file. Check the file and try again.')
     } finally {
-      // Allow re-selecting the same file after fixing rows
       e.target.value = ''
     }
   }

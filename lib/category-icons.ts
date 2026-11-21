@@ -122,7 +122,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   HandCoins,
   Rocket,
   Percent,
-  // Legacy / lower-case fallbacks
   car: Car,
   utensils: UtensilsCrossed,
   home: House,

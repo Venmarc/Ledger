@@ -2,10 +2,6 @@
 
 import React from 'react'
 
-/**
- * Global error boundary must set its own html/body — no app layout tokens available.
- * Hex values here mirror dark theme tokens from globals.css (intentional isolation).
- */
 export default function GlobalError({
   error,
   reset,

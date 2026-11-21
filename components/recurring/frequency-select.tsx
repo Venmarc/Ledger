@@ -16,7 +16,6 @@ type Props = {
 
 const OPTIONS: Frequency[] = ['daily', 'weekly', 'monthly', 'yearly']
 
-/** Segmented Daily / Weekly / Monthly / Yearly control — mirrors TypeToggle. */
 export function FrequencySelect({
   value,
   onChange,

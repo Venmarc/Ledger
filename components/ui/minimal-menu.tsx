@@ -9,7 +9,6 @@ export type MenuOption<T extends string = string> = {
   value: T
   label: string
   hint?: string
-  /** Optional leading node (color dot, etc.) */
   leading?: React.ReactNode
 }
 
@@ -17,22 +16,16 @@ type MinimalMenuProps<T extends string> = {
   value: T
   options: MenuOption<T>[]
   onChange: (value: T) => void
-  /** Trigger label when nothing special — defaults to selected option label */
   placeholder?: string
   active?: boolean
   ariaLabel: string
   className?: string
-  /** Multi-select mode: value is comma-joined or managed externally */
   multi?: boolean
   selectedValues?: string[]
   onToggle?: (value: string) => void
   emptyLabel?: string
 }
 
-/**
- * Compact custom dropdown (no native <select>).
- * Portals menu so sticky/overflow parents never clip it.
- */
 export function MinimalMenu<T extends string>({
   value,
   options,

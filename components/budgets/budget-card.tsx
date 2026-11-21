@@ -12,16 +12,9 @@ import { cn, formatNGN, formatNGNCompact } from '@/lib/utils'
 
 type Props = {
   budget: BudgetWithActual
-  /** When true, card is a button that opens edit. Past month → false. */
   interactive: boolean
   onEdit?: () => void
   className?: string
-  /**
-   * `dashboard` — near-square mini-card: limit under label, compact NGN,
-   * spent/remaining always stacked, remaining uses bar status colors.
-   * `list` (default) — /budgets row: limit top-right, full NGN with kobo,
-   * remaining uses bar status colors for cross-page consistency.
-   */
   variant?: 'list' | 'dashboard'
 }
 

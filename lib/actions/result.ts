@@ -1,4 +1,3 @@
-/** Discriminated result for server actions — never throw across the network boundary for expected failures. */
 export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string }

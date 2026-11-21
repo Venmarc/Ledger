@@ -4,9 +4,6 @@ import { usePathname } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import { useQuickAddDraftStore, useUIStore } from '@/lib/store'
 
-/**
- * Primary logging entry point. Hidden on Settings routes (APP_FLOW §3.3).
- */
 export function QuickAddFab() {
   const pathname = usePathname()
   const setQuickAddOpen = useUIStore((s) => s.setQuickAddOpen)

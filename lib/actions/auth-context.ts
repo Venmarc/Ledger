@@ -10,7 +10,6 @@ export type AuthedContext =
       ok: true
       userId: string
       supabase: SupabaseClient
-      /** jwt = Clerk template + RLS; service_role = app-level user_id scoping */
       authMode: 'jwt' | 'service_role'
     }
   | {
@@ -18,14 +17,6 @@ export type AuthedContext =
       error: string
     }
 
-/**
- * Resolve Clerk user + Supabase client for RLS-safe data access.
- *
- * Preferred: Clerk JWT template named `supabase` (Custom Session Token).
- * Fallback: service role after Clerk auth, with every query still scoped by userId
- * (needed when the JWT template is missing or misconfigured — e.g. after project
- * pause when the Clerk↔Supabase bridge was never finished).
- */
 export async function getAuthedContext(): Promise<AuthedContext> {
   try {
     const { userId, getToken } = await auth()
@@ -52,7 +43,6 @@ export async function getAuthedContext(): Promise<AuthedContext> {
       }
     }
 
-    // Fallback path — still requires signed-in Clerk user
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return {
         ok: false,

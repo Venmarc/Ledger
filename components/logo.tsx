@@ -4,18 +4,11 @@ import { cn } from '@/lib/utils'
 
 interface LogoProps {
   className?: string
-  /** Wordmark next to icon. Always hidden below md (mobile = solo). */
   showText?: boolean
   size?: number
-  /** Override home href (default `/`). */
   href?: string
 }
 
-/**
- * Ledger mark — always loads `/logo.svg` from public.
- * Entire lockup links to the homepage (mobile + desktop).
- * Glow / lift behavior lives in globals.css (UIUX_BRIEF §5).
- */
 export function Logo({
   className = '',
   showText = false,

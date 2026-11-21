@@ -40,8 +40,6 @@ function invalidateTransactionReads(
     queryKey: queryKeys.transactions.all(),
   })
   void queryClient.invalidateQueries({ queryKey: queryKeys.summary.all() })
-  // FAB-driven expense mutations must also refresh budget cards
-  // (actuals are computed at query time from expense transactions).
   void queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all() })
   void queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all() })
 }
@@ -59,8 +57,6 @@ export function useInfiniteTransactions(filters: TransactionListFilters) {
     },
     initialPageParam: 0,
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
-    // Keep showing previous results while a new filter/search hits the server
-    // (avoids empty flash + feels less “slow” for already-visible rows).
     placeholderData: keepPreviousData,
   })
 }
@@ -73,7 +69,6 @@ export function useRecentTransactions(limit = 8) {
       if (!result.ok) throw new Error(result.error)
       return result.data
     },
-    // Avoid full skeleton flash on remount / focus refetch
     placeholderData: keepPreviousData,
   })
 }
@@ -99,7 +94,6 @@ export function useMonthSummary(monthKey: string = currentMonthKey()) {
       if (!result.ok) throw new Error(result.error)
       return result.data
     },
-    // Keep previous month totals visible while the next month loads
     placeholderData: keepPreviousData,
   })
 }
@@ -136,7 +130,6 @@ export function useCreateTransaction() {
         queryKey: queryKeys.transactions.all(),
       })
 
-      // Optimistic recent prepend (minimal shape until server confirms)
       const optimistic: TransactionWithCategory = {
         id: `optimistic-${crypto.randomUUID()}`,
         user_id: '',
@@ -174,7 +167,6 @@ export function useCreateTransaction() {
       }
     },
     onSuccess: (created, _input, ctx) => {
-      // Replace optimistic row in recent
       queryClient.setQueryData<TransactionWithCategory[]>(
         queryKeys.transactions.recent(8),
         (old) => {
@@ -186,7 +178,6 @@ export function useCreateTransaction() {
         }
       )
 
-      // Prepend into any loaded infinite lists
       queryClient.setQueriesData<InfiniteTx>(
         { queryKey: [...queryKeys.transactions.all(), 'infinite'] },
         (old) => {
@@ -266,7 +257,6 @@ export function useDeleteTransaction() {
   return useMutation({
     mutationFn: async (payload: {
       id: string
-      /** Kept for undo restore */
       snapshot?: TransactionWithCategory
     }) => {
       const result = await deleteTransaction(payload.id)

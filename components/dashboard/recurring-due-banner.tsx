@@ -5,7 +5,6 @@ import { X } from 'lucide-react'
 import { useDueRecurringTemplates } from '@/lib/hooks'
 import { useUIStore } from '@/lib/store'
 
-/** PAGE_SPECS §PAGE 4 / APP_FLOW §3.5 — dismissible per session, reappears next visit. */
 export function RecurringDueBanner() {
   const { data, isLoading, isError } = useDueRecurringTemplates()
   const dismissed = useUIStore((s) => s.recurringBannerDismissed)

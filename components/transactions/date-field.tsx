@@ -15,11 +15,9 @@ type DateFieldProps = {
   disabled?: boolean
   className?: string
   name?: string
-  /** Max selectable date (defaults to Lagos today) */
   max?: string
 }
 
-/** Native date input styled to Ledger tokens; defaults should use todayInLagos(). */
 export const DateField = React.forwardRef<HTMLInputElement, DateFieldProps>(
   function DateField(
     {

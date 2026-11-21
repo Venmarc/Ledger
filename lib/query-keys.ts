@@ -1,6 +1,5 @@
 import type { TransactionListFilters } from '@/lib/types/database'
 
-/** Stable TanStack Query key factory for Ledger server state. */
 export const queryKeys = {
   all: ['ledger'] as const,
 
@@ -30,7 +29,6 @@ export const queryKeys = {
 
   budgets: {
     all: () => [...queryKeys.all, 'budgets'] as const,
-    /** monthKey = YYYY-MM (same convention as summary.month) */
     month: (monthKey: string) =>
       [...queryKeys.budgets.all(), 'month', monthKey] as const,
   },

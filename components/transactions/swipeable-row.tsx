@@ -12,9 +12,6 @@ type Props = {
   className?: string
 }
 
-/**
- * Mobile swipe-left reveals Delete. Desktop uses the ⋮ menu instead.
- */
 export function SwipeableRow({ children, onDeleteRequest, className }: Props) {
   const [offset, setOffset] = React.useState(0)
   const startX = React.useRef(0)

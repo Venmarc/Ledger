@@ -4,7 +4,6 @@ import type {
   TransactionWithCategory,
 } from '@/lib/types/database'
 
-/** Local edit form — never mixed with Quick Add draft store. */
 export type TransactionFormValues = {
   amount: string
   type: TransactionType

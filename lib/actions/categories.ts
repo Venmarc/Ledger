@@ -30,7 +30,6 @@ const DEFAULT_CATEGORY_SEED: Array<{
   { name: 'Gift', type: 'income', icon: 'Gift' },
 ]
 
-/** Seed 13 SCHEMA defaults if this user has zero categories (e.g. after empty project). */
 export async function ensureDefaultCategories(): Promise<ActionResult<Category[]>> {
   const ctx = await getAuthedContext()
   if (!ctx.ok) return fail(ctx.error)
@@ -74,7 +73,6 @@ export async function listCategories(options?: {
   const ctx = await getAuthedContext()
   if (!ctx.ok) return fail(ctx.error)
 
-  // Auto-seed empty accounts (fresh project / post-resume empty data)
   const { count } = await ctx.supabase
     .from('categories')
     .select('id', { count: 'exact', head: true })
@@ -123,7 +121,6 @@ export async function createCategory(
 
   const { name, type, icon } = parsed.data
 
-  // Unique among active categories of same type for this user
   const { data: existing } = await ctx.supabase
     .from('categories')
     .select('id')
@@ -232,7 +229,6 @@ export async function archiveCategory(
     return fail('Category not found')
   }
 
-  // PHASES / PAGE_SPECS: defaults not archiveable from UI in v1
   if (current.is_default) {
     return fail('Default categories cannot be archived')
   }

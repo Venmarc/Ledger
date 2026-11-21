@@ -36,7 +36,6 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        // Above BottomSheet (z-100) and row menus so delete/archive confirms never sit under sheets
         "fixed inset-0 z-[130] bg-black/60 duration-150 supports-backdrop-filter:backdrop-blur-[4px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}

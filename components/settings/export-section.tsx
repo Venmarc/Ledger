@@ -8,7 +8,6 @@ import { DateField } from '@/components/transactions/date-field'
 import { todayInLagos } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 
-/** First day of the month 11 months before the current Lagos month. */
 function defaultFrom(): string {
   const now = todayInLagos()
   const firstOfMonth = `${now.slice(0, 7)}-01`

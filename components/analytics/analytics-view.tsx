@@ -18,9 +18,6 @@ export function AnalyticsView() {
   const { data: incomeExpense, isError: incomeExpenseError } =
     useMonthIncomeExpense(monthKey)
 
-  // incomeExpense stays undefined while loading or on error — the banner
-  // simply doesn't render in either case (IncomeExpenseSection shows its own
-  // skeleton/error card independently).
   const showInsightBanner =
     !incomeExpenseError &&
     incomeExpense !== undefined &&

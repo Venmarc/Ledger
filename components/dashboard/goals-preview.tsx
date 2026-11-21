@@ -9,7 +9,6 @@ import { ratioToPercent } from '@/lib/progress'
 import { cn, formatNGN } from '@/lib/utils'
 import type { SavingsGoalView } from '@/lib/types/database'
 
-/** PAGE_SPECS §PAGE 4 — Goals Preview. Up to 3 active (non-completed) goals. */
 export function GoalsPreview() {
   const { data, isLoading, isError, error, refetch } = useGoals('active')
 

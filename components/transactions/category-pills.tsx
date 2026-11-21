@@ -9,7 +9,6 @@ type CategoryPillsProps = {
   categories: Category[]
   value: string | null
   onChange: (categoryId: string) => void
-  /** Most-recently-used ids float to top (Quick Add) */
   mruIds?: string[]
   error?: string
   disabled?: boolean
@@ -28,7 +27,6 @@ function sortWithMru(categories: Category[], mruIds: string[] = []) {
   })
 }
 
-/** Pill grid category selector — name always visible (Smart-Form-Controls). */
 export function CategoryPills({
   categories,
   value,

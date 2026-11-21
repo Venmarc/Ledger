@@ -1,7 +1,6 @@
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 
-/** Theme-safe skeleton surface (never zinc/gray hardcodes). */
 function Bone({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <Skeleton

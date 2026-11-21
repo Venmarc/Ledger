@@ -1,5 +1,3 @@
-/** Domain types aligned with SCHEMA.md (Clerk user_id is text, money is numeric). */
-
 export type TransactionType = 'income' | 'expense'
 
 export type PaymentMethod = 'Cash' | 'Card' | 'Transfer' | 'POS' | 'Other'
@@ -38,7 +36,6 @@ export interface Transaction {
   id: string
   user_id: string
   category_id: string
-  /** Postgres numeric(15,2) arrives as string via PostgREST */
   amount: string
   type: TransactionType
   transaction_date: string
@@ -64,9 +61,7 @@ export interface MonthSummary {
   income: number
   expense: number
   balance: number
-  /** carried in from all months before this one (= balance - (income - expense)); 0 if nothing to carry */
   carriedIn: number
-  /** expense / income; 0 when income is 0 */
   expenseRatio: number
 }
 
@@ -96,7 +91,6 @@ export interface QuickAddDraft {
   notes: string
   tags: string[]
   transaction_date: string
-  /** True after any field is edited; drives draft restore UX */
   isDirty: boolean
 }
 
@@ -126,13 +120,11 @@ export function createEmptyQuickAddDraft(
   }
 }
 
-/** Row shape for public.budgets (SCHEMA.md). amount is PostgREST string. */
 export interface Budget {
   id: string
   user_id: string
   category_id: string
   period: 'monthly'
-  /** First day of month YYYY-MM-DD */
   month: string
   amount: string
   is_active: boolean
@@ -140,13 +132,9 @@ export interface Budget {
   updated_at: string
 }
 
-/** Budget + query-time actuals + joined category for cards. */
 export interface BudgetWithActual extends Budget {
-  /** Sum of expense transactions for category in month (number for math). */
   actual: number
-  /** amount as number */
   limit: number
-  /** actual / limit; Infinity if limit is 0 (should not happen). */
   ratio: number
   categories: CategorySummary | null
 }
@@ -157,7 +145,6 @@ export interface BudgetMonthSummary {
   remaining: number
 }
 
-/** Row shape for public.savings_goals. */
 export interface SavingsGoal {
   id: string
   user_id: string
@@ -171,16 +158,13 @@ export interface SavingsGoal {
   updated_at: string
 }
 
-/** Derived flags for list/detail UI (not DB columns). */
 export interface SavingsGoalView extends SavingsGoal {
   current: number
   target: number
   ratio: number
-  /** current >= target */
   isCompleted: boolean
 }
 
-/** Row shape for public.recurring_templates (SCHEMA.md). */
 export interface RecurringTemplate {
   id: string
   user_id: string
@@ -198,15 +182,12 @@ export interface RecurringTemplateWithCategory extends RecurringTemplate {
   categories: CategorySummary | null
 }
 
-/** Analytics: spending by category for a single month. */
 export interface CategoryBreakdown {
   category: CategorySummary
   amount: number
-  /** Ratio of category total to month expense total. Range: 0..1 (not percent). Display: multiply by 100. */
   percentOfTotal: number
 }
 
-/** Analytics: per-category this-month vs last-month comparison. */
 export interface CategoryMonthComparison {
   category: CategorySummary
   currentAmount: number
@@ -214,7 +195,6 @@ export interface CategoryMonthComparison {
   delta: number
 }
 
-/** Analytics: month-over-month comparison. */
 export interface MonthComparison {
   currentMonthKey: string
   previousMonthKey: string
@@ -225,14 +205,12 @@ export interface MonthComparison {
   perCategory: CategoryMonthComparison[]
 }
 
-/** Analytics: one day in the daily spending trend line chart. */
 export interface DailyTrendPoint {
   date: string
   dayLabel: string
   amount: number
 }
 
-/** Analytics: a category that exceeded budget in 2+ of the last 3 months. */
 export interface MoneyLeak {
   category: CategorySummary
   monthsOverBudget: number

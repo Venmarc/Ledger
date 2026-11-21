@@ -17,7 +17,6 @@ const OPTIONS: { value: TransactionType; label: string }[] = [
   { value: 'income', label: 'Income' },
 ]
 
-/** Segmented Income / Expense control — text labels, never icon-only. */
 export function TypeToggle({
   value,
   onChange,

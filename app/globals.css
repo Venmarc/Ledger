@@ -8,24 +8,24 @@
 @theme inline {
   --color-background: var(--color-bg-base);
   --color-foreground: var(--color-text-primary);
-  
+
   --color-bg-base: var(--color-bg-base);
   --color-bg-surface: var(--color-bg-surface);
   --color-bg-elevated: var(--color-bg-elevated);
   --color-bg-subtle: var(--color-bg-subtle);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
-  
+
   --color-text-primary: var(--color-text-primary);
   --color-text-secondary: var(--color-text-secondary);
   --color-text-tertiary: var(--color-text-tertiary);
   --color-text-inverse: var(--color-text-inverse);
   --color-orange-btn-text: var(--color-orange-btn-text);
-  
+
   --color-orange: var(--color-orange);
   --color-orange-hover: var(--color-orange-hover);
   --color-orange-muted: var(--color-orange-muted);
-  
+
   --color-azure: var(--color-azure);
   --color-azure-hover: var(--color-azure-hover);
   --color-azure-muted: var(--color-azure-muted);
@@ -58,17 +58,17 @@
   --color-bg-subtle: #232323;
   --color-border: #2A2A2A;
   --color-border-strong: #3A3A3A;
-  
+
   --color-text-primary: #F5F5F5;
   --color-text-secondary: #A3A3A3;
   --color-text-tertiary: #6B6B6B;
   --color-text-inverse: #0A0A0A;
   --color-orange-btn-text: #0A0A0A;
-  
+
   --color-orange: #F97316;
   --color-orange-hover: #EA6C0A;
   --color-orange-muted: #431407;
-  
+
   --color-azure: #38BDF8;
   --color-azure-hover: #0EA5E9;
   --color-azure-muted: #082F49;
@@ -85,35 +85,22 @@
   --color-red-hover: #DC2626;
   --color-red-muted: #1C0202;
 
-  /* Neutral / system accent — UIUX_BRIEF §2.8.
-     Warm stone family (not cool slate) so it harmonises with the orange palette
-     instead of fighting the azure accent. Backgrounds for category-icon circles
-     and any element that must read as "no category / system / default."
-     Dark: Stone-400 (#A8A29E) on Stone-950 bg (#292524) ≈ 4.6:1 contrast.
-     Light: Stone-600 (#57534E) on Stone-100 bg (#F1EFEC) ≈ 4.8:1 contrast. */
   --color-neutral: #A8A29E;
   --color-neutral-hover: #6B6560;
   --color-neutral-muted: #292524;
   --color-neutral-border: #44403C;
-  
+
   --color-focus-ring: #F97316;
 
-  /* Logo glow — orange-tinted (UIUX_BRIEF §5 / logo_behavior.md). Hex only here. */
   --logo-container-bg: #111212;
   --logo-glow-rest: 0 0 6px #bf550a;
   --logo-glow-hover: 0 0 12px #733408;
 
-  /*
-   * Hero film (landing): RGB triplet + opacity.
-   * Raise --hero-film-opacity to thicken / darken; lower to reveal more art.
-   */
   --hero-film-rgb: 10 10 10;
   --hero-film-opacity: 0.9;
   --hero-film-left-boost: 0.06;
-  /* Art band: top portion of the first screen only */
   --hero-media-height: 52%;
 
-  /* Motion — Rules on UI Polish §1–2 (no browser default ease) */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.17, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.35, 1.55, 0.65, 1);
@@ -123,7 +110,6 @@
   --duration-slow: 280ms;
   --duration-entrance: 320ms;
 
-  /* Layered depth — Rule 6 (hairline ring, not a 1px border stroke) */
   --shadow-card:
     0 1px 2px rgba(0, 0, 0, 0.05),
     0 2px 4px rgba(0, 0, 0, 0.02),
@@ -152,16 +138,13 @@
   --color-text-secondary: #525252;
   --color-text-tertiary: #A3A3A3;
   --color-text-inverse: #FAFAFA;
-  --color-azure: #0369A1; /* sky-700 */
-  --color-azure-muted: #E0F2FE; /* sky-100 */
-  --color-orange-muted: #FFEDD5; /* orange-100 */
-  --color-green-muted: #DCFCE7; /* green-100 */
-  --color-amber-muted: #FEF3C7; /* amber-100 */
-  --color-red-muted: #FEE2E2; /* red-100 */
+  --color-azure: #0369A1;
+  --color-azure-muted: #E0F2FE;
+  --color-orange-muted: #FFEDD5;
+  --color-green-muted: #DCFCE7;
+  --color-amber-muted: #FEF3C7;
+  --color-red-muted: #FEE2E2;
 
-  /* Neutral / system accent — light-mode counterpart (UIUX_BRIEF §2.8).
-     Warm stone family. Backgrounds for category-icon circles + system defaults.
-     Picked to keep AA contrast against white surface text/icons. */
   --color-neutral: #57534E;
   --color-neutral-hover: #6B6560;
   --color-neutral-muted: #F1EFEC;
@@ -171,7 +154,6 @@
   --logo-glow-rest: 0 0 6px #FDF3C7;
   --logo-glow-hover: 0 0 12px #FDF3C7;
 
-  /* Light mode: heavier pale veil so pastel art never fights dark type */
   --hero-film-rgb: 250 250 250;
   --hero-film-opacity: 0.86;
   --hero-film-left-boost: 0.08;
@@ -193,7 +175,6 @@
   * {
     @apply border-border;
   }
-  /* Interactive controls only — NOT large containers (sheets/dialogs get focus traps) */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -206,7 +187,6 @@
     outline: 2px solid var(--color-orange);
     outline-offset: 2px;
   }
-  /* Vaul/Radix focus the panel itself on open — never ring the whole sheet */
   [data-slot="drawer-content"],
   [data-slot="drawer-content"]:focus,
   [data-slot="drawer-content"]:focus-visible,
@@ -235,16 +215,11 @@
   }
 }
 
-/* Prefer reduced motion: snap sidebar + content padding instantly */
 @media (prefers-reduced-motion: reduce) {
   .desktop-layout-content {
     transition: none !important;
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/* UI Polish — Rules 5–9 (entrance, press, reveal, reduced motion)            */
-/* -------------------------------------------------------------------------- */
 
 .shadow-card {
   box-shadow: var(--shadow-card);
@@ -254,7 +229,6 @@
   box-shadow: var(--shadow-elevated);
 }
 
-/* Rule 7 — tactile press (0.98, not a collapse) */
 .pressable {
   transition:
     transform var(--duration-fast) var(--ease-smooth),
@@ -266,7 +240,6 @@
   transform: scale(var(--press-scale));
 }
 
-/* Rule 5 — entrances blur + rise; never plain fade alone */
 @keyframes entrance-blur-in {
   from {
     opacity: 0;
@@ -284,7 +257,6 @@
   animation: entrance-blur-in var(--duration-entrance) var(--ease-smooth) both;
 }
 
-/* Stagger helpers for short lists (avoid on long infinite lists) */
 .entrance-stagger > *:nth-child(1) { animation-delay: 0ms; }
 .entrance-stagger > *:nth-child(2) { animation-delay: 30ms; }
 .entrance-stagger > *:nth-child(3) { animation-delay: 60ms; }
@@ -295,7 +267,6 @@
   animation: entrance-blur-in var(--duration-entrance) var(--ease-smooth) both;
 }
 
-/* Rule 8 — real height reveal via grid rows */
 .reveal-grid {
   display: grid;
   grid-template-rows: 0fr;
@@ -309,7 +280,6 @@
   min-height: 0;
 }
 
-/* Snap label micro-flash when magnetic snap catches (Rule 4) */
 @keyframes snap-pulse {
   0% { transform: scale(1); }
   40% { transform: scale(1.06); }
@@ -319,7 +289,6 @@
   animation: snap-pulse 220ms var(--ease-spring);
 }
 
-/* Horizontal snap-slider edge peeks — content continues off-screen */
 .snap-slider-mask {
   -webkit-mask-image: linear-gradient(
     to right,
@@ -337,7 +306,6 @@
   );
 }
 
-/* Transaction list: native scroll feel + overscroll */
 .tx-list-scroll {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
@@ -371,7 +339,6 @@
   scrollbar-width: none;
 }
 
-/* Premium slim scrollbars (page + components). Prefer .ledger-scroll on panels. */
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-strong) transparent;
@@ -410,10 +377,6 @@ body::-webkit-scrollbar-thumb:hover,
   scrollbar-color: var(--color-border-strong) transparent;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Logo behavior — UIUX_BRIEF §5 + Research_files/logo_behavior.md            */
-/* -------------------------------------------------------------------------- */
-
 .logo-lockup {
   display: inline-flex;
   align-items: center;
@@ -439,7 +402,6 @@ body::-webkit-scrollbar-thumb:hover,
   color: var(--color-text-primary);
 }
 
-/* Mobile / solo default: container glows + lifts as one unit with the icon (wordmark is hidden < md) */
 .logo-lockup:hover .logo-container,
 .logo-lockup:focus-visible .logo-container {
   box-shadow: var(--logo-glow-hover);
@@ -447,11 +409,9 @@ body::-webkit-scrollbar-thumb:hover,
 }
 
 .logo-text {
-  /* Wordmark rides parent lift on desktop; never glows */
   filter: none;
 }
 
-/* Desktop lockup: whole group lifts; only the container glow intensifies (no double lift) */
 @media (min-width: 768px) {
   .logo-lockup:has(.logo-text):hover,
   .logo-lockup:has(.logo-text):focus-visible {
@@ -479,7 +439,6 @@ body::-webkit-scrollbar-thumb:hover,
   }
 }
 
-/* Naira glyph — display font may not ship U+20A6; system stack does */
 .currency-naira {
   font-family:
     var(--font-body),
@@ -494,25 +453,11 @@ body::-webkit-scrollbar-thumb:hover,
   letter-spacing: 0;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Landing effects — Effects_Glossary.md (CSS)                                */
-/* (1) Soft light pooled at bottom / light-mode side arches                   */
-/* (3) Cursor-stick glow + rest position on card                              */
-/* -------------------------------------------------------------------------- */
-
-/* Section pool: parent must be position:relative; overflow hidden. */
 .section-pool-glow {
   position: relative;
   overflow: hidden;
 }
 
-/*
- * Stack (hero first screen):
- *   z-0  .hero-media   — illustration (top half only, soft-edge mask)
- *   z-1  .hero-film    — theme film (tunable, full section)
- *   z-2  ::before/::after pool glow
- *   z-10+ content / z-50 header
- */
 .hero-media {
   position: absolute;
   top: 0;
@@ -522,16 +467,11 @@ body::-webkit-scrollbar-thumb:hover,
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  /* Fallback while image bytes arrive on slow links */
   background-color: transparent;
   background-image: url("/hero/ledger-hero-blur.webp");
   background-size: cover;
   background-position: 70% 40%;
   background-repeat: no-repeat;
-  /*
-   * Soft dissolve on every edge — no hard crop line.
-   * Horizontal + vertical masks intersect so corners die first.
-   */
   -webkit-mask-image:
     linear-gradient(
       to right,
@@ -573,7 +513,6 @@ body::-webkit-scrollbar-thumb:hover,
 .hero-media-img {
   object-fit: cover;
   object-position: 70% 40%;
-  /* Desat + slight darken so it sinks under the film */
   filter: saturate(0.85) brightness(0.72);
 }
 
@@ -582,10 +521,6 @@ body::-webkit-scrollbar-thumb:hover,
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  /*
-   * Heavy base plate + left boost under copy + soft radial vignette
-   * so nothing reads as a hard picture frame.
-   */
   background:
     radial-gradient(
       ellipse 95% 70% at 55% 28%,
@@ -607,7 +542,6 @@ body::-webkit-scrollbar-thumb:hover,
     );
 }
 
-/* Dark (default): orange soft light pooled at the bottom of the section */
 .section-pool-glow::after {
   content: "";
   position: absolute;
@@ -631,10 +565,6 @@ body::-webkit-scrollbar-thumb:hover,
   content: none;
 }
 
-/*
- * Light mode: pool leaves the bottom. Asymmetric azure arches on the sides —
- * left lower, right higher (intentionally uneven). Subtler than dark orange.
- */
 [data-theme="light"] .section-pool-glow::before {
   content: "";
   position: absolute;
@@ -670,7 +600,6 @@ body::-webkit-scrollbar-thumb:hover,
   filter: blur(80px);
 }
 
-/* Cursor-stick glow on card — azure, soft, rest-return on leave */
 .cursor-glow-card {
   --spot-x: 50%;
   --spot-y: 78%;
@@ -688,7 +617,6 @@ body::-webkit-scrollbar-thumb:hover,
   top: var(--spot-y);
   transform: translate(-50%, -50%);
   pointer-events: none;
-  /* Dark card: soft azure, screen blend so it reads as light on charcoal */
   background: radial-gradient(
     circle,
     rgba(56, 189, 248, 0.55) 0%,
@@ -703,13 +631,11 @@ body::-webkit-scrollbar-thumb:hover,
     opacity 200ms ease;
 }
 
-/* While tracking: snap to cursor (no lag in base form) */
 .cursor-glow-card.is-tracking .cursor-glow-spot {
   transition: none;
   opacity: 0.7;
 }
 
-/* Light mode card is light gray/white — no screen blend; soft azure wash */
 [data-theme="light"] .cursor-glow-spot {
   mix-blend-mode: normal;
   background: radial-gradient(
@@ -725,7 +651,6 @@ body::-webkit-scrollbar-thumb:hover,
   opacity: 1;
 }
 
-/* Mobile / touch: hide glow entirely */
 @media (pointer: coarse) {
   .cursor-glow-spot {
     display: none;

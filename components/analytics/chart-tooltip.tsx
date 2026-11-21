@@ -8,14 +8,10 @@ type ChartTooltipPayloadItem = {
 
 type ChartTooltipProps = {
   active?: boolean
-  // Recharts' TooltipPayload is a readonly array with a broader item shape —
-  // this must stay readonly/structurally loose so `content={(props) => ...}`
-  // is assignable regardless of chart type (Bar vs Area payload shapes differ).
   payload?: readonly ChartTooltipPayloadItem[]
   label?: unknown
 }
 
-/** Recharts payload `value` can be number | string | an array pair depending on chart type. */
 function toNumber(value: unknown): number {
   if (typeof value === 'number') return value
   if (typeof value === 'string') return Number(value) || 0

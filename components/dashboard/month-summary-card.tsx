@@ -40,11 +40,7 @@ export function MonthSummaryCard({ monthKey }: Props) {
   const balance = data?.balance ?? 0
   const carriedIn = data?.carriedIn ?? 0
   const ratio = data?.expenseRatio ?? 0
-  // Cap visual bar at 100%; overspend shown via red track end
   const barPct = Math.min(100, Math.round(ratio * 100))
-  // Funds available this month = new income plus whatever carried over from
-  // prior months — a positive carried-in balance is real money and must
-  // count toward health, not just this month's income.
   const available = income + carriedIn
   const overspent = available - expense < 0
   const balanceIndicator: ReactNode =

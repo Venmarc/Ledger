@@ -10,7 +10,6 @@ import { ProgressBar } from '@/components/shared/progress-bar'
 
 type Props = {
   goal: SavingsGoalView
-  /** dimmed for archived / completed section */
   muted?: boolean
   className?: string
 }

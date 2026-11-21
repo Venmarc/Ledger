@@ -4,7 +4,6 @@ import type { MonthlySummaryRow } from '@/lib/export/summary'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
-/** RFC 4180: quote a field when it contains `,` `"` CR or LF; double internal quotes. */
 export function csvEscape(value: string): string {
   if (/[",\r\n]/.test(value)) {
     return `"${value.replace(/"/g, '""')}"`
@@ -12,13 +11,11 @@ export function csvEscape(value: string): string {
   return value
 }
 
-/** Join a matrix of cells into a CSV document: UTF-8 BOM, CRLF row endings, csvEscape per cell. */
 export function toCsv(rows: string[][]): string {
   const body = rows.map((cells) => cells.map(csvEscape).join(',')).join('\r\n')
   return `\uFEFF${body}\r\n`
 }
 
-/** `ledger-<prefix>-<from>_<to>.csv` with prefix 'transactions' | 'monthly-summary'. */
 export function exportFilename(
   prefix: 'transactions' | 'monthly-summary',
   from: string,
@@ -27,7 +24,6 @@ export function exportFilename(
   return `ledger-${prefix}-${from}_${to}.csv`
 }
 
-/** Validate `from`/`to` search params. Both required, YYYY-MM-DD, valid dates, from <= to. */
 export function parseExportRange(
   searchParams: URLSearchParams
 ): { ok: true; from: string; to: string } | { ok: false; error: string } {
@@ -67,7 +63,6 @@ function toFixed2(value: string): string {
   return Number.isFinite(n) ? n.toFixed(2) : '0.00'
 }
 
-/** Transactions CSV document (header + one row per transaction). Sorted order preserved from input. */
 export function transactionsToCsv(items: TransactionWithCategory[]): string {
   const rows: string[][] = [TRANSACTION_HEADER]
 
@@ -89,7 +84,6 @@ export function transactionsToCsv(items: TransactionWithCategory[]): string {
 
 const SUMMARY_HEADER = ['Month', 'Income (₦)', 'Expense (₦)', 'Net (₦)']
 
-/** Monthly-summary CSV document (header + one row per month). */
 export function summaryToCsv(rows: MonthlySummaryRow[]): string {
   const body: string[][] = [SUMMARY_HEADER]
 
@@ -105,7 +99,6 @@ export function summaryToCsv(rows: MonthlySummaryRow[]): string {
   return toCsv(body)
 }
 
-/** Shared attachment response: text/csv; charset=utf-8, Content-Disposition attachment, no-store. */
 export function csvResponse(body: string, filename: string): Response {
   return new Response(body, {
     headers: {

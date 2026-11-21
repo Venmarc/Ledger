@@ -23,7 +23,6 @@ type Props = {
   onToggleNotes?: () => void
 }
 
-/** Shared field stack for Quick Add layout parity (edit uses this without draft). */
 export function TransactionFormFields({
   values,
   onChange,

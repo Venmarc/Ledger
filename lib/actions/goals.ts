@@ -18,7 +18,6 @@ function parseAmount(value: string | number): number {
   return Number.isFinite(n) ? n : 0
 }
 
-/** Row → view model for UI (P2-A SavingsGoalView). Private — not a server action. */
 function toGoalView(row: SavingsGoal): SavingsGoalView {
   const current = parseAmount(row.current_amount)
   const target = parseAmount(row.target_amount)

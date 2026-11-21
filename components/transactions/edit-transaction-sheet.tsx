@@ -151,7 +151,6 @@ function EditFormInner({
       <ConfirmDialog
         open={confirmDelete}
         onOpenChange={(open) => {
-          // Block dismiss while delete mutation is in flight
           if (!open && isDeleting) return
           setConfirmDelete(open)
         }}
@@ -206,10 +205,6 @@ function EditFormBody({
   return <EditFormInner key={tx.id} tx={tx} onClose={onClose} />
 }
 
-/**
- * Edit bottom sheet driven by UI store editingTransactionId.
- * Isolated from Quick Add draft (State-Isolation skill).
- */
 export function EditTransactionSheet() {
   const editingId = useUIStore((s) => s.editingTransactionId)
   const setEditingId = useUIStore((s) => s.setEditingTransactionId)

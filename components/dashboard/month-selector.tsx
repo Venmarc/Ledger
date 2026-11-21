@@ -16,14 +16,9 @@ type Props = {
   className?: string
 }
 
-/** Product earliest year — year slider lower bound. */
 const MIN_YEAR = 2025
 
-/** Primary slider track (between chevrons) — both year & month use this width.
- *  w-20 (5rem/80px) on mobile, w-24 (6rem/96px) ≥ sm: tight enough that the
- *  SnapSlider 12% mask fade fully covers neighbour glyphs (no "n"/"A" bleed). */
 const TRACK_W = 'w-20 min-w-20 sm:w-24 sm:min-w-24'
-/** Full pill width: chevron 2.5rem × 2 + track + padding — dropped month matches this. */
 const PILL_W =
   'w-[calc(2.5rem+5rem+2.5rem+0.25rem)] sm:w-[calc(2.5rem+6rem+2.5rem+0.25rem)]'
 
@@ -51,14 +46,6 @@ function toMonthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`
 }
 
-/**
- * Dual snap-slider month control (no calendar dialog).
- * - Default: month slider in the pill (peek neighbors + physics).
- * - Tap center: month drops down **at the same pill width** (still a slider),
- *   year slider eases into the primary slot.
- * - Tap year / month / outside: year eases out, month returns.
- * Desktop chevrons still step one month.
- */
 export function MonthSelector({ monthKey, onChange, className }: Props) {
   const current = currentMonthKey()
   const { year: curYear, month: curMonth } = parseMonthKey(current)
@@ -145,7 +132,6 @@ export function MonthSelector({ monthKey, onChange, className }: Props) {
   }
 
   return (
-    // w-fit: never stretch across the header. Dropped month is absolute (overlay).
     <div
       ref={rootRef}
       className={cn('relative z-20 inline-flex w-fit max-w-full flex-col items-start', className)}
@@ -171,7 +157,6 @@ export function MonthSelector({ monthKey, onChange, className }: Props) {
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        {/* Primary track: year when expanded, month when collapsed — fixed width */}
         <div className={cn('relative overflow-hidden', TRACK_W)}>
           <div
             className={cn(
@@ -232,13 +217,6 @@ export function MonthSelector({ monthKey, onChange, className }: Props) {
         </button>
       </div>
 
-      {/*
-        Dropped month: overlays content below (absolute) — does not push layout.
-        Outer div: static centering only (left-1/2 + inline translateX so it
-        never conflicts with the animated translateY on the inner div).
-        Inner div: animated translateY + opacity + visibility — no blur to avoid
-        GPU filter stutter.
-      */}
       <div
         className={cn('absolute left-1/2 top-full z-30 mt-1.5', PILL_W)}
         style={{ transform: 'translateX(-50%)' }}

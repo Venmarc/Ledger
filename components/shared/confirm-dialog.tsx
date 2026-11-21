@@ -19,15 +19,11 @@ type ConfirmDialogProps = {
   description: string
   confirmLabel?: string
   cancelLabel?: string
-  /** destructive = red confirm (delete/archive) */
   variant?: 'destructive' | 'default'
   onConfirm: () => void
   loading?: boolean
 }
 
-/**
- * Custom confirm dialog — never window.confirm (Browser-Native-Dialog-Trap).
- */
 export function ConfirmDialog({
   open,
   onOpenChange,

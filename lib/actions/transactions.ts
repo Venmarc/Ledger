@@ -176,7 +176,6 @@ export async function deleteTransaction(
   return ok({ id })
 }
 
-/** Re-insert a deleted row (undo). Preserves original id when provided. */
 export async function restoreTransaction(
   input: RestoreTransactionInput
 ): Promise<ActionResult<TransactionWithCategory>> {
@@ -227,7 +226,6 @@ export async function getTransaction(
 
 export type ListTransactionsParams = {
   filters: TransactionListFilters
-  /** Page index starting at 0 */
   page?: number
   pageSize?: number
 }
@@ -237,7 +235,6 @@ export type ListTransactionsResult = {
   page: number
   pageSize: number
   hasMore: boolean
-  /** Approximate total matching rows (from count) */
   total: number | null
 }
 
@@ -280,11 +277,9 @@ export async function listTransactions(
 
   const search = filters.search?.trim()
   if (search) {
-    // Escape LIKE metacharacters; commas break PostgREST or() lists
     const safe = search.replace(/[%_]/g, '\\$&').replace(/,/g, ' ')
     const pattern = `%${safe}%`
 
-    // Category name match → "gift" finds Gift category transactions
     const { data: matchingCats } = await ctx.supabase
       .from('categories')
       .select('id')
@@ -327,7 +322,6 @@ export async function listTransactions(
   return ok({ items, page, pageSize, hasMore, total })
 }
 
-/** Last N transactions regardless of filter month (dashboard recent). */
 export async function listRecentTransactions(
   limit = 8
 ): Promise<ActionResult<TransactionWithCategory[]>> {
@@ -350,14 +344,6 @@ export async function listRecentTransactions(
   return ok((data ?? []) as unknown as TransactionWithCategory[])
 }
 
-/**
- * Month income/expense totals, plus a cumulative Balance carried forward
- * from all prior months. Loads amount+type+date up to month end (no lower
- * bound) since Balance is a running total, not scoped to one month; this
- * scans all-time transactions on every call. Fine at personal-tracker
- * volume (AGENTS.md scope) — promote to a SQL-side running-total aggregate
- * if transaction volume grows significantly.
- */
 export async function getMonthSummary(
   monthKey: string
 ): Promise<ActionResult<MonthSummary>> {
@@ -391,16 +377,12 @@ export async function getMonthSummary(
     }
   }
 
-  // Round to 2 dp to avoid float noise from summing
   income = Math.round(income * 100) / 100
   expense = Math.round(expense * 100) / 100
   const balance = Math.round(cumulativeNet * 100) / 100
   const thisMonthNet = Math.round((income - expense) * 100) / 100
   let carriedIn = Math.round((balance - thisMonthNet) * 100) / 100
   if (Math.abs(carriedIn) < 0.005) carriedIn = 0
-  // Funds available this month = new income plus whatever carried over from
-  // prior months. A positive carried-in balance is real, spendable money —
-  // it must count toward the health ratio, not just this month's income.
   const available = Math.round((income + carriedIn) * 100) / 100
   const expenseRatio = available > 0 ? expense / available : expense > 0 ? 1 : 0
 

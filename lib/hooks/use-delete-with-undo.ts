@@ -9,7 +9,6 @@ import { snapshotToRestoreInput } from '@/lib/transaction-form'
 import { formatNGN } from '@/lib/utils'
 import type { TransactionWithCategory } from '@/lib/types/database'
 
-/** Optimistic delete + 5s undo toast (PAGE_SPECS delete flow). */
 export function useDeleteWithUndo() {
   const deleteMutation = useDeleteTransaction()
   const restoreMutation = useRestoreTransaction()

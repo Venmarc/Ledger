@@ -25,7 +25,6 @@ export function TooltipPortal({ children, text, disabled = false }: TooltipPorta
     }
   }, [])
 
-  // Close tooltip immediately if disabled becomes true
   useEffect(() => {
     if (disabled) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -41,7 +40,7 @@ export function TooltipPortal({ children, text, disabled = false }: TooltipPorta
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
-    
+
     const scrollContainers = document.querySelectorAll('.sidebar-nav')
     scrollContainers.forEach((el) => {
       el.addEventListener('scroll', handleScroll, { passive: true })

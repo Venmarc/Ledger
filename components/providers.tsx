@@ -13,15 +13,6 @@ import { Toaster } from "sonner";
 const QUERY_CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 7;
 const QUERY_CACHE_BUSTER = "ledger-query-cache-v1";
 
-/**
- * Persists the TanStack Query cache to localStorage, keyed per Clerk user,
- * and hydrates it on boot. This is what makes the last-viewed dashboard and
- * recent transactions render while offline (all reads go through server
- * actions, which the service worker cannot cache).
- *
- * Keyed per user id so one account's cached data can never surface for
- * another account on the same device.
- */
 function QueryPersistence({ queryClient }: { queryClient: QueryClient }) {
   const { userId } = useAuth();
 
@@ -70,8 +61,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 60 * 1000,
             refetchOnWindowFocus: false,
-            // While offline, render the hydrated cache instead of attempting
-            // a refetch that would fail and flip the UI into an error state.
             refetchOnMount: () =>
               typeof navigator === "undefined" || navigator.onLine,
           },

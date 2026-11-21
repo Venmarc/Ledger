@@ -24,11 +24,6 @@ import { PieChart } from 'lucide-react'
 
 const Y_AXIS_LABEL_MAX = 12
 
-/**
- * SVG <text> ticks clip rather than CSS-truncate — Recharts default YAxis tick
- * won't add an ellipsis on overflow, so long category names disappear at the
- * axis boundary. Truncate in JS instead.
- */
 function truncateAxisLabel(value: string): string {
   return value.length > Y_AXIS_LABEL_MAX
     ? `${value.slice(0, Y_AXIS_LABEL_MAX - 1)}…`

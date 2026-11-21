@@ -45,7 +45,6 @@ function round2dp(n: number): number {
   return Math.round(n * 100) / 100
 }
 
-/** Income / expense totals for a month. `count` drives the analytics insight banner. */
 export async function getMonthIncomeExpense(
   monthKey: string
 ): Promise<ActionResult<{ income: number; expense: number; count: number }>> {
@@ -82,7 +81,6 @@ export async function getMonthIncomeExpense(
   })
 }
 
-/** Spending grouped by category, sorted by amount desc. */
 export async function getCategoryBreakdown(
   monthKey: string
 ): Promise<ActionResult<CategoryBreakdown[]>> {
@@ -133,7 +131,6 @@ export async function getCategoryBreakdown(
   return ok(result)
 }
 
-/** Total expenses for a month. */
 async function getTotalExpense(
   supabase: SupabaseClient,
   userId: string,
@@ -160,7 +157,6 @@ async function getTotalExpense(
   )
 }
 
-/** Month-over-month comparison with per-category deltas. */
 export async function getMonthComparison(
   monthKey: string
 ): Promise<ActionResult<MonthComparison | null>> {
@@ -174,7 +170,6 @@ export async function getMonthComparison(
     getTotalExpense(ctx.supabase, ctx.userId, previousMonthKey),
   ])
 
-  // Empty previous month means not enough data for a meaningful comparison
   if (currentTotal === 0 && previousTotal === 0) {
     return ok(null)
   }
@@ -183,7 +178,6 @@ export async function getMonthComparison(
   const deltaPercent =
     previousTotal > 0 ? round2dp(delta / previousTotal) : currentTotal > 0 ? 1 : 0
 
-  // Per-category comparison
   const [currentBreakdown, previousBreakdown] = await Promise.all([
     getCategoryBreakdown(monthKey),
     getCategoryBreakdown(previousMonthKey),
@@ -233,11 +227,6 @@ export async function getMonthComparison(
   })
 }
 
-/**
- * Categories that exceeded budget in 2+ of the last 3 months.
- * Returns `null` when the user has no active budgets at all — the section
- * hides in that case. Returns `[]` when budgets exist but nothing leaks.
- */
 export async function getMoneyLeaks(
   monthKey: string
 ): Promise<ActionResult<MoneyLeak[] | null>> {
@@ -250,7 +239,6 @@ export async function getMoneyLeaks(
     monthKey,
   ]
 
-  // Load budgets for the last 3 months
   const { data: budgetRows, error: budgetError } = await ctx.supabase
     .from('budgets')
     .select(`*, categories ( ${CATEGORY_SELECT} )`)
@@ -267,7 +255,6 @@ export async function getMoneyLeaks(
     return ok(null)
   }
 
-  // Load expense transactions for the last 3 months
   const { data: txRows, error: txError } = await ctx.supabase
     .from('transactions')
     .select(TRANSACTION_WITH_CATEGORY)
@@ -281,7 +268,6 @@ export async function getMoneyLeaks(
     return fail('Could not load transactions')
   }
 
-  // Build budget map: categoryId -> monthKey -> limit
   const budgetMap = new Map<string, Map<string, number>>()
   const categoryMap = new Map<string, CategorySummary>()
 
@@ -301,7 +287,6 @@ export async function getMoneyLeaks(
     budgetMap.get(row.category_id)!.set(key, parseAmount(row.amount))
   }
 
-  // Build actuals map: categoryId -> monthKey -> actual
   const actualMap = new Map<string, Map<string, number>>()
   for (const row of (txRows ?? []) as unknown as TransactionWithCategory[]) {
     const key = row.transaction_date.slice(0, 7)
@@ -342,7 +327,6 @@ export async function getMoneyLeaks(
   return ok(leaks)
 }
 
-/** Daily expense totals for the selected month (all days included). */
 export async function getDailyTrend(
   monthKey: string
 ): Promise<ActionResult<DailyTrendPoint[]>> {
@@ -365,7 +349,6 @@ export async function getDailyTrend(
     return fail('Could not load daily trend')
   }
 
-  // Aggregate by date
   const amountByDate = new Map<string, number>()
   for (const row of data ?? []) {
     const date = row.transaction_date as string
@@ -373,7 +356,6 @@ export async function getDailyTrend(
     amountByDate.set(date, round2dp((amountByDate.get(date) ?? 0) + amt))
   }
 
-  // Fill every day of the month
   const start = new Date(from)
   const end = new Date(to)
   const points: DailyTrendPoint[] = []

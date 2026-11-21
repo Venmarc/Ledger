@@ -9,17 +9,11 @@ import { MoreHorizontal } from 'lucide-react'
 type TransactionRowProps = {
   transaction: TransactionWithCategory
   onClick?: () => void
-  /** Show compact date under category (dashboard recent) */
   showDate?: boolean
-  /** Desktop ⋮ menu trigger */
   onMenuClick?: (e: React.MouseEvent) => void
   className?: string
 }
 
-/**
- * Shared row for list + dashboard recent.
- * PAGE_SPECS: icon circle, name, description, amount by type, payment method.
- */
 export function TransactionRow({
   transaction,
   onClick,
@@ -55,7 +49,6 @@ export function TransactionRow({
         className
       )}
     >
-      {/* Type indicator bar */}
       <span
         className={cn(
           'absolute left-0 top-3 bottom-3 w-0.5 rounded-full',

@@ -153,9 +153,6 @@ function TransactionFormCardInner({
   )
 }
 
-/**
- * Full-page / centered card edit for `/transactions/[id]` deep link.
- */
 export function TransactionFormCard({ id }: { id: string }) {
   const { data: tx, isLoading, isError, error, refetch } = useTransaction(id)
 

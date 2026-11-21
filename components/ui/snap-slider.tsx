@@ -14,22 +14,14 @@ type SnapSliderProps<T extends string | number> = {
   items: SnapSliderItem<T>[]
   value: T
   onChange: (value: T) => void
-  /** Fired when the active (center) label is tapped — expand/collapse, etc. */
   onActiveClick?: () => void
   className?: string
-  /** Track height */
   height?: number
-  /** Width of each snap cell in px */
   itemWidth?: number
   ariaLabel?: string
-  /** Visual density of the center label */
   size?: 'sm' | 'md'
 }
 
-/**
- * Horizontal discrete slider with real physics (Rule 3) + magnetic snap (Rule 4).
- * Edge mask peeks previous/next items so the track reads as continuous.
- */
 export function SnapSlider<T extends string | number>({
   items,
   value,
@@ -109,9 +101,6 @@ export function SnapSlider<T extends string | number>({
     [clampIndex]
   )
 
-  // Sync offset when controlled value / items / track width change (not while dragging).
-  // Re-run on trackWidth so the first layout after measure centers the selected item
-  // (avoids a flash of Jan/Feb before Jul snaps into place).
   React.useEffect(() => {
     if (draggingRef.current) return
     const i = nearestEnabledIndex(indexOf(value, items), items)
@@ -192,7 +181,6 @@ export function SnapSlider<T extends string | number>({
 
       const tick = (now: number) => {
         const t = Math.min(1, (now - t0) / duration)
-        // --ease-smooth approximation
         const eased = 1 - Math.pow(1 - t, 3.2)
         const o = start + dist * eased
         offsetRef.current = o
@@ -231,7 +219,6 @@ export function SnapSlider<T extends string | number>({
       offsetRef.current = o
       setOffset(o)
 
-      // Soft magnetic pull when slow near a snap (Rule 4)
       const rawIndex = -o / itemWidth
       const nearest = Math.round(rawIndex)
       const snapOff = targetOffsetForIndex(
@@ -290,7 +277,6 @@ export function SnapSlider<T extends string | number>({
     offsetRef.current = next
     setOffset(next)
 
-    // EMA velocity (px/ms * 16 ≈ px/frame)
     const inst = (dx / dt) * 16
     velocityRef.current = velocityRef.current * 0.7 + inst * 0.3
     lastXRef.current = e.clientX
@@ -305,12 +291,10 @@ export function SnapSlider<T extends string | number>({
     try {
       trackRef.current?.releasePointerCapture(e.pointerId)
     } catch {
-      /* already released */
     }
 
     const moved = Math.abs(velocityRef.current) > 0.15
     if (!moved && Math.abs(e.clientX - lastXRef.current) < 2) {
-      // Treat as click on center → active click when little motion
       const list = itemsRef.current
       const idx = nearestEnabledIndex(-offsetRef.current / itemWidth, list)
       const centerX = (trackWidth || 0) / 2
@@ -320,14 +304,12 @@ export function SnapSlider<T extends string | number>({
         animateToIndex(idx)
         return
       }
-      // Click off-center item: jump to it
       const contentX = -offsetRef.current + (localX - centerX)
       const clicked = Math.round(contentX / itemWidth)
       animateToIndex(clicked)
       return
     }
 
-    // Project a bit with velocity for flick weight
     const projected =
       -offsetRef.current / itemWidth - (velocityRef.current * 8) / itemWidth
     if (Math.abs(velocityRef.current) > 0.8) {

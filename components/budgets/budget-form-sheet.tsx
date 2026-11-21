@@ -35,13 +35,11 @@ type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   mode: BudgetFormMode | null
-  /** Expense categories not yet budgeted this month (create only). */
   unbudgetedCategories: Category[]
 }
 
 function amountToInputString(n: number): string {
   if (!Number.isFinite(n)) return ''
-  // Keep two decimals when needed; drop trailing .00 for cleaner edit UX
   const rounded = Math.round(n * 100) / 100
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2)
 }

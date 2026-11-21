@@ -84,7 +84,6 @@ const PAYMENT_METHOD_MAP: Record<string, PaymentMethod> = {
   other: 'Other',
 }
 
-/** RFC 4180 CSV parser supporting quoted fields, commas, newlines, and double-quote escapes. */
 export function parseCsvMatrix(rawText: string): string[][] {
   const text = rawText.replace(/^\uFEFF/, '')
   const rows: string[][] = []
@@ -152,7 +151,6 @@ function normalizeDate(raw: string): string | null {
     const first = Number(slashMatch[1])
     const second = Number(slashMatch[2])
     const year = slashMatch[3]
-    // Prefer MM/DD/YYYY when first <= 12; otherwise DD/MM/YYYY
     const month = first <= 12 ? first : second
     const day = first <= 12 ? second : first
     const candidate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
@@ -223,13 +221,11 @@ function resolveCategory(
   const clean = rawCategory.trim()
   const lower = clean.toLowerCase()
 
-  // 1. Direct case-insensitive match
   const exact = byType.find((c) => c.name.trim().toLowerCase() === lower)
   if (exact) {
     return { category: exact, mappedFrom: null }
   }
 
-  // 2. Known alias match
   const aliasTarget = CATEGORY_ALIASES[lower]
   if (aliasTarget) {
     const aliased = byType.find((c) => c.name.trim().toLowerCase() === aliasTarget)
@@ -241,7 +237,6 @@ function resolveCategory(
     }
   }
 
-  // 3. Fallback to Misc (expense) or Gift (income), or first active category of type
   const fallbackName = txType === 'expense' ? 'misc' : 'gift'
   const fallback =
     byType.find((c) => c.name.trim().toLowerCase() === fallbackName) ?? byType[0]
@@ -252,10 +247,6 @@ function resolveCategory(
   }
 }
 
-/**
- * Parse CSV text into validated Ledger transaction payloads.
- * Extra columns not used by Ledger (e.g. transaction_id, time, signed_amount) are ignored.
- */
 export function parseTransactionsCsv(
   rawText: string,
   categories: Category[]

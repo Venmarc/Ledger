@@ -21,10 +21,6 @@ type Props = {
   onMonthChange: (monthKey: string) => void
 }
 
-/**
- * Stack greeting + month until lg so tablet + sidebar never crush the title
- * into the month pill (audit P0 ~768–922).
- */
 export function DashboardHeader({ monthKey, onMonthChange }: Props) {
   const { user, isLoaded } = useUser()
   const firstName =
@@ -45,7 +41,6 @@ export function DashboardHeader({ monthKey, onMonthChange }: Props) {
           Your NGN overview at a glance.
         </p>
       </div>
-      {/* w-fit via MonthSelector; never flex-grow into the title */}
       <MonthSelector
         monthKey={monthKey}
         onChange={onMonthChange}

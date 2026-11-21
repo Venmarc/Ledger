@@ -1,27 +1,22 @@
-/**
- * 12-color category picker palette (PAGE_SPECS / UIUX chart accents).
- * Values are stored on categories.color in the database.
- */
 export const CATEGORY_PALETTE = [
-  '#38BDF8', // azure
-  '#F97316', // orange
-  '#22C55E', // green
-  '#A78BFA', // violet
-  '#FB923C', // light orange
-  '#34D399', // emerald
-  '#F472B6', // pink
-  '#60A5FA', // blue
-  '#FBBF24', // amber (category identity only — not budget warning)
-  '#2DD4BF', // teal
-  '#E879F9', // fuchsia
-  '#94A3B8', // slate
+  '#38BDF8',
+  '#F97316',
+  '#22C55E',
+  '#A78BFA',
+  '#FB923C',
+  '#34D399',
+  '#F472B6',
+  '#60A5FA',
+  '#FBBF24',
+  '#2DD4BF',
+  '#E879F9',
+  '#94A3B8',
 ] as const
 
 export type CategoryPaletteColor = (typeof CATEGORY_PALETTE)[number]
 
 export const DEFAULT_CATEGORY_COLOR: CategoryPaletteColor = '#38BDF8'
 
-/** Optional Lucide icon names stored in categories.icon */
 export const CATEGORY_ICON_OPTIONS = [
   { id: 'circle', label: 'General' },
   { id: 'car', label: 'Transport' },

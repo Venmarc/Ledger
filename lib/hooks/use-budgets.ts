@@ -23,7 +23,6 @@ function invalidateBudgets(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all() })
 }
 
-/** Budgets + summary for a month (YYYY-MM). */
 export function useBudgetsMonth(monthKey: string = currentMonthKey()) {
   return useQuery({
     queryKey: queryKeys.budgets.month(monthKey),

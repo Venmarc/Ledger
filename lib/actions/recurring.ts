@@ -41,11 +41,6 @@ function sortByNextDateAsc(
   return [...templates].sort((a, b) => a.next_date.localeCompare(b.next_date))
 }
 
-/**
- * "All Templates" list per PAGE_SPECS.md PAGE 11: active-but-not-due templates,
- * then inactive templates (dimmed) below. Due templates live only in the
- * Due Now list (`listDueRecurringTemplates`) — not duplicated here.
- */
 export async function listRecurringTemplates(): Promise<
   ActionResult<RecurringTemplateWithCategory[]>
 > {
@@ -74,7 +69,6 @@ export async function listRecurringTemplates(): Promise<
   return ok([...active, ...inactive])
 }
 
-/** Due Now list per PAGE_SPECS.md PAGE 11: active templates with next_date <= today. */
 export async function listDueRecurringTemplates(): Promise<
   ActionResult<RecurringTemplateWithCategory[]>
 > {

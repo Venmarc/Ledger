@@ -23,10 +23,8 @@ export default async function AppProtectedLayout({
   return (
     <LayoutShell>
       <ProfileSync />
-      {/* Sidebar for Desktop */}
       <Sidebar />
-      
-      {/* Content Area */}
+
       <div className="flex-1 flex flex-col min-w-0 pb-[64px] md:pb-0 desktop-layout-content">
         <TopBar />
         <main className="flex-1 p-4 md:p-8 max-w-[1100px] w-full mx-auto">
@@ -38,7 +36,6 @@ export default async function AppProtectedLayout({
       <QuickAddSheet />
       <EditTransactionSheet />
 
-      {/* Bottom Nav for Mobile */}
       <BottomNav />
     </LayoutShell>
   )

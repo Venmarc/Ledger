@@ -144,7 +144,6 @@ export function TransactionList() {
     <div
       className={cn(
         'tx-list-scroll space-y-1',
-        // Prefer opacity for list refresh (Rule 9) — no blur on long lists
         'transition-opacity duration-[var(--duration-fast)] [transition-timing-function:var(--ease-smooth)]',
         isFetching && !isFetchingNextPage && 'opacity-70'
       )}

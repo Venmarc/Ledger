@@ -9,19 +9,13 @@ import {
 } from '@/lib/types/database'
 import { todayInLagos } from '@/lib/dates'
 
-/* -------------------------------------------------------------------------- */
-/* Shell / UI — persisted layout prefs only                                    */
-/* -------------------------------------------------------------------------- */
-
 interface UIState {
   quickAddOpen: boolean
   setQuickAddOpen: (open: boolean) => void
-  /** When set, edit sheet targets this transaction (isolated from Quick Add draft). */
   editingTransactionId: string | null
   setEditingTransactionId: (id: string | null) => void
   sidebarCollapsed: boolean
   setSidebarCollapsed: (collapsed: boolean) => void
-  /** Session-only: recurring banner dismissed until next full reload. */
   recurringBannerDismissed: boolean
   setRecurringBannerDismissed: (dismissed: boolean) => void
 }
@@ -41,7 +35,6 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'ledger-ui-store',
-      // Do not persist sheet open state or editing target across reloads
       partialize: (state) => ({
         sidebarCollapsed: state.sidebarCollapsed,
       }),
@@ -49,19 +42,13 @@ export const useUIStore = create<UIState>()(
   )
 )
 
-/* -------------------------------------------------------------------------- */
-/* Quick Add draft — separate persist key (TRD §4.5). Never used for edit.     */
-/* -------------------------------------------------------------------------- */
-
 interface QuickAddDraftState {
   draft: QuickAddDraft
-  /** True only when sheet opened onto an existing dirty draft (banner UX). */
   openedWithDraft: boolean
   setDraft: (patch: Partial<QuickAddDraft>) => void
   replaceDraft: (draft: QuickAddDraft) => void
   markDirty: () => void
   clearDraft: () => void
-  /** Call on sheet open (event handler): keep dirty draft or seed fresh today. */
   ensureDraftForOpen: (defaultPaymentMethod?: PaymentMethod | null) => {
     restored: boolean
   }
@@ -110,10 +97,6 @@ export const useQuickAddDraftStore = create<QuickAddDraftState>()(
     }
   )
 )
-
-/* -------------------------------------------------------------------------- */
-/* Transaction filters — session (no localStorage). Isolated from draft.       */
-/* -------------------------------------------------------------------------- */
 
 interface TransactionFilterState {
   filters: TransactionListFilters

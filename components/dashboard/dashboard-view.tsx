@@ -9,13 +9,6 @@ import { GoalsPreview } from '@/components/dashboard/goals-preview'
 import { RecurringDueBanner } from '@/components/dashboard/recurring-due-banner'
 import { currentMonthKey } from '@/lib/dates'
 
-/**
- * Dashboard (PHASES.md Phase 2 + 3):
- * greeting, month selector, recurring due banner, month summary, recent 8,
- * budget health (up to 4 cards bound to month picker),
- * goals preview (up to 3 active goals). Recent is always latest.
- * Key Insight deferred (not in Phase 3 scope).
- */
 export default function DashboardView() {
   const [monthKey, setMonthKey] = React.useState(currentMonthKey)
 

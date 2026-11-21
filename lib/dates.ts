@@ -16,7 +16,6 @@ import type { DateRangePreset, RecurringTemplate } from '@/lib/types/database'
 
 export const LAGOS_TZ = 'Africa/Lagos'
 
-/** Calendar date YYYY-MM-DD in Africa/Lagos (not browser local). */
 export function todayInLagos(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: LAGOS_TZ,
@@ -26,33 +25,25 @@ export function todayInLagos(now: Date = new Date()): string {
   }).format(now)
 }
 
-/** Month key YYYY-MM for the current Lagos calendar month. */
 export function currentMonthKey(now: Date = new Date()): string {
   return todayInLagos(now).slice(0, 7)
 }
 
-/** First day of month as YYYY-MM-DD from a month key (YYYY-MM) or any date string. */
 export function monthStart(monthKeyOrDate: string): string {
   const key = monthKeyOrDate.slice(0, 7)
   return `${key}-01`
 }
 
-/** Last day of month YYYY-MM-DD for a month key (YYYY-MM). */
 export function monthEnd(monthKey: string): string {
   const start = parseISO(monthStart(monthKey))
   return format(endOfMonth(start), 'yyyy-MM-dd')
 }
 
-/** Human month label e.g. "July 2026". */
 export function formatMonthLabel(monthKey: string): string {
   const d = parseISO(monthStart(monthKey))
   return format(d, 'MMMM yyyy')
 }
 
-/**
- * Date group header for transaction lists.
- * Compares against Lagos "today" so headers stay correct for Nigerian users.
- */
 export function formatDayHeader(dateStr: string, now: Date = new Date()): string {
   const today = todayInLagos(now)
   if (dateStr === today) return 'Today'
@@ -66,7 +57,6 @@ export function formatDayHeader(dateStr: string, now: Date = new Date()): string
   return format(parseISO(dateStr), 'EEEE d MMM')
 }
 
-/** Short row date e.g. "Today", "Yesterday", "Mon 30 Jun". */
 export function formatRowDate(dateStr: string, now: Date = new Date()): string {
   const today = todayInLagos(now)
   if (dateStr === today) return 'Today'
@@ -75,11 +65,6 @@ export function formatRowDate(dateStr: string, now: Date = new Date()): string {
   return format(parseISO(dateStr), 'EEE d MMM')
 }
 
-/**
- * Anchored short row date for dashboard recent — "Tue 07/28" (weekday abbrev +
- * numeric MM/DD, no year). Locked format per dashboard mini-row spec.
- * Today / Yesterday still take precedence so the freshest rows read naturally.
- */
 export function formatRowDateShort(dateStr: string, now: Date = new Date()): string {
   const today = todayInLagos(now)
   if (dateStr === today) return 'Today'
@@ -88,19 +73,16 @@ export function formatRowDateShort(dateStr: string, now: Date = new Date()): str
   return format(parseISO(dateStr), 'EEE MM/dd')
 }
 
-/** Long-form date for screen readers, includes year even when not shown. */
 export function formatDateLabel(dateStr: string): string {
   return format(parseISO(dateStr), 'EEEE, MMMM d, yyyy')
 }
 
-/** delta: +1 next month, -1 previous month */
 export function shiftMonthKey(monthKey: string, delta: number): string {
   const base = startOfMonth(parseISO(monthStart(monthKey)))
   const shifted = subMonths(base, -delta)
   return format(startOfMonth(shifted), 'yyyy-MM')
 }
 
-/** Inclusive date bounds for transaction list filters (YYYY-MM-DD). */
 export function resolveDateRange(
   preset: DateRangePreset,
   customFrom: string | null,
@@ -153,14 +135,6 @@ export type GoalTargetLabel = {
   tone: 'muted' | 'amber' | 'red'
 }
 
-/**
- * Format target line for goal cards. Lagos-relative calendar days from todayInLagos().
- * - no date → null
- * - past: "Past due · {d MMM yyyy}" tone red
- * - daysLeft <= 7: "X days left" / "Due today" tone red
- * - daysLeft <= 30: "X days left" tone amber
- * - else: "Target: {d MMM yyyy}" tone muted
- */
 export function formatGoalTargetLabel(
   targetDate: string | null,
   now?: Date
@@ -186,11 +160,6 @@ export function formatGoalTargetLabel(
   return { text: `Target: ${format(target, 'd MMM yyyy')}`, tone: 'muted' }
 }
 
-/**
- * Advance a YYYY-MM-DD date by one interval of a recurring template's frequency.
- * Advances from the template's stored `next_date`, not from "today" — an
- * overdue template advances one period per confirm/skip, not straight to today.
- */
 export function advanceRecurringDate(
   dateStr: string,
   frequency: RecurringTemplate['frequency']
@@ -222,10 +191,6 @@ export type RecurringDueLabel = {
   tone: 'amber' | 'red'
 }
 
-/**
- * Due Now row label per PAGE_SPECS.md PAGE 11: "Due today" or "X days overdue".
- * `nextDate` is always <= today for rows in the due list.
- */
 export function formatRecurringDueLabel(
   nextDate: string,
   now?: Date

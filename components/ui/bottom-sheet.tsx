@@ -10,10 +10,6 @@ type BottomSheetProps = {
   onOpenChange: (open: boolean) => void
   children: React.ReactNode
   dismissible?: boolean
-  /**
-   * Stacking layer. Use `nested` when opening a sheet over another sheet
-   * (e.g. category picker over Add Budget). Nested sits under AlertDialog (z-130).
-   */
   layer?: 'base' | 'nested'
 }
 
@@ -22,10 +18,6 @@ const SheetCtx = React.createContext<{
   dismissible: boolean
 } | null>(null)
 
-/**
- * Mobile: full-width bottom sheet with swipe-down-to-dismiss.
- * Desktop (md+): centered card with side gutters + blurred backdrop.
- */
 export function BottomSheet({
   open,
   onOpenChange,
@@ -73,9 +65,7 @@ export function BottomSheet({
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || !dismissible) return
-      // Nested AlertDialog (z-130) owns Escape while open — do not close the sheet under it
       if (document.querySelector('[data-slot="alert-dialog-overlay"]')) return
-      // Only the topmost open sheet handles Escape (supports nested sheets)
       const roots = document.querySelectorAll('[data-ledger-sheet-root]')
       const top = roots[roots.length - 1]
       if (top && rootRef.current && top !== rootRef.current) return
@@ -220,7 +210,6 @@ export function BottomSheet({
           }}
         />
 
-        {/* Mobile: docked bottom full-width. Desktop: centered dialog card. */}
         <div
           ref={panelRef}
           role="dialog"
@@ -232,10 +221,8 @@ export function BottomSheet({
           onTouchCancel={finishTouchDrag}
           className={cn(
             'absolute z-10 w-full overflow-hidden bg-bg-elevated text-text-primary shadow-2xl outline-none',
-            // Mobile bottom sheet — layered depth + blur entrance (Rules 5–6)
             'inset-x-0 bottom-0 max-h-[92vh] rounded-t-[14px] border-t border-border shadow-elevated',
             'animate-in slide-in-from-bottom-4 fade-in duration-300',
-            // Desktop centered card — not edge-to-edge
             'md:inset-x-auto md:left-1/2 md:top-1/2 md:bottom-auto md:w-full md:max-w-md',
             'md:-translate-x-1/2 md:-translate-y-1/2 md:max-h-[min(85vh,640px)]',
             'md:rounded-xl md:border md:border-border',
@@ -260,7 +247,6 @@ export function BottomSheetContent({
 
   return (
     <div className={cn('relative w-full', className)} {...props}>
-      {/* Mobile drag handle only */}
       <div
         className="mx-auto mt-3 mb-1 h-1 w-8 shrink-0 rounded-full bg-border-strong md:hidden"
         aria-hidden

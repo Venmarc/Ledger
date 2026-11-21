@@ -13,10 +13,6 @@ function round2dp(n: number): number {
   return Math.round(n * 100) / 100
 }
 
-/**
- * Aggregate amounts by calendar month (YYYY-MM). Every month from `from`'s
- * month through `to`'s month inclusive gets a row (zeros when empty).
- */
 export function buildMonthlySummary(
   rows: SummaryInput[],
   from: string,

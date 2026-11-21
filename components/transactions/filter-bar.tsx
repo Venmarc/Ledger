@@ -173,7 +173,6 @@ function FilterSheet({
           [...groups.income, ...groups.expense].map((c) => c.id)
         )
         const kept = d.categoryIds.filter((id) => allowed.has(id))
-        // Spec: clear invalid category when type changes
         next.categoryIds = kept
       }
       return next
@@ -183,7 +182,6 @@ function FilterSheet({
   const selectCategory = (id: string) => {
     setDraft((d) => ({
       ...d,
-      // Single-select per Transaction_UI_Spec
       categoryIds: d.categoryIds[0] === id ? [] : [id],
     }))
   }
@@ -204,7 +202,6 @@ function FilterSheet({
   }
 
   const reset = () => {
-    // Sheet Reset clears structured filters only; search stays in the control row.
     const cleared: DraftFilters = {
       dateRange: DEFAULT_TRANSACTION_FILTERS.dateRange,
       customFrom: null,
@@ -226,7 +223,6 @@ function FilterSheet({
         </BottomSheetHeader>
 
         <BottomSheetBody className="gap-5 pb-4">
-          {/* Date range */}
           <section className="space-y-2 entrance-blur-in">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-text-tertiary">
               Date range
@@ -288,7 +284,6 @@ function FilterSheet({
             </div>
           </section>
 
-          {/* Type — segmented, not a slider (spec §4) */}
           <section className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-text-tertiary">
               Type
@@ -301,7 +296,6 @@ function FilterSheet({
             />
           </section>
 
-          {/* Category — reactive to type */}
           <section className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-text-tertiary">
               Category
@@ -347,7 +341,6 @@ function FilterSheet({
             ) : null}
           </section>
 
-          {/* Payment method */}
           <section className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-text-tertiary">
               Payment method
@@ -442,11 +435,6 @@ function CategoryChipGrid({
   )
 }
 
-/**
- * Control row: [ search flex-grow ] [ filter icon ]
- * + conditional active filter chips
- * Heavy filters live in the sheet (Transaction_UI_Spec).
- */
 export function TransactionFilterBar() {
   const filters = useTransactionFilterStore((s) => s.filters)
   const setFilters = useTransactionFilterStore((s) => s.setFilters)
@@ -456,7 +444,6 @@ export function TransactionFilterBar() {
   const [draft, setDraft] = React.useState<DraftFilters>(() =>
     sheetDraftFrom(filters)
   )
-  /** Draft text while focused; store value when blurred (stays in sync on external reset). */
   const [searchFocused, setSearchFocused] = React.useState(false)
   const [searchLocal, setSearchLocal] = React.useState(filters.search)
   const searchTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -537,7 +524,6 @@ export function TransactionFilterBar() {
 
   return (
     <div className="sticky top-16 z-20 -mx-4 border-b border-border bg-bg-base/95 px-4 py-3 backdrop-blur-md md:-mx-8 md:px-8">
-      {/* Control row — single line, 375px safe */}
       <div className="flex items-center gap-2">
         <div className="relative min-w-0 flex-1">
           <Search
@@ -607,7 +593,6 @@ export function TransactionFilterBar() {
         </button>
       </div>
 
-      {/* Active filter chips — only when non-default sheet filters */}
       {showChips ? (
         <div className="mt-2 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
           {chips.map((chip) => (

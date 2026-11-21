@@ -24,11 +24,7 @@ export function TopBar() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Determine if we are at the main dashboard root
   const isRoot = pathname === '/dashboard' || pathname === '/'
-  // /recurring is sidebar-primary on desktop, so it should not show a back
-  // chevron there. On mobile it is reached via Settings (sub-page) and keeps
-  // the back chevron. Full route-classification pass is deferred (see NOTES).
   const isDesktopPrimary = !isMobile && pathname === '/recurring'
   const showBack = !isRoot && !isDesktopPrimary
 
@@ -37,7 +33,6 @@ export function TopBar() {
   const goalId = isGoalDetail ? segments[1] : undefined
   const { data: goal } = useGoal(goalId)
 
-  // Clean title mapping
   const getPageTitle = () => {
     if (segments.length === 0) return 'Home'
     if (isGoalDetail) {
@@ -54,7 +49,6 @@ export function TopBar() {
 
   return (
     <header className="flex h-16 items-center justify-between px-4 md:px-8 border-b border-border bg-bg-surface/80 backdrop-blur-md sticky top-0 z-30">
-      {/* Left side: Back Button or Logo (Mobile) / Page Title (Desktop) */}
       <div className="flex items-center gap-3">
         {showBack ? (
           <button
@@ -66,7 +60,6 @@ export function TopBar() {
           </button>
         ) : (
           <div className="md:hidden">
-            {/* Mobile: logo always solo (logo_behavior.md / UIUX §5.6) */}
             <Logo showText={false} size={28} />
           </div>
         )}
@@ -76,9 +69,6 @@ export function TopBar() {
         </h1>
       </div>
 
-      {/* Right side cluster: Toggle sits closest to center, Settings icon
-          (mobile-only) and UserButton on far right. Desktop has Settings in
-          the sidebar so no top-bar icon there. */}
       <div className="flex items-center gap-4">
         <ThemeToggle />
         <Link

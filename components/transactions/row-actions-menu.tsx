@@ -10,11 +10,9 @@ type Props = {
   transaction: TransactionWithCategory
   anchor: { x: number; y: number }
   onClose: () => void
-  /** Parent owns ConfirmDialog so portaled confirm is not unmounted by menu outside-click. */
   onDeleteRequest: (tx: TransactionWithCategory) => void
 }
 
-/** Desktop ⋮ menu: Edit + Delete. Confirm lives on the list parent (Browser-Native-Dialog-Trap). */
 export function RowActionsMenu({
   transaction,
   anchor,

@@ -34,7 +34,6 @@ export function useCategories(options?: { includeArchived?: boolean }) {
   })
 }
 
-/** Active categories filtered by transaction type (Quick Add / forms). */
 export function useCategoriesByType(type: 'income' | 'expense' | 'all' = 'all') {
   const query = useCategories({ includeArchived: false })
   const categories =
@@ -81,7 +80,6 @@ export function useRenameCategory() {
     },
     onSuccess: () => {
       invalidateCategoryQueries(queryClient)
-      // Names show on transaction rows
       void queryClient.invalidateQueries({
         queryKey: queryKeys.transactions.all(),
       })

@@ -15,7 +15,6 @@ export function isDefaultFilters(filters: TransactionListFilters): boolean {
   )
 }
 
-/** Sheet filters only — search lives in the control row, not the filter badge. */
 export function isDefaultSheetFilters(
   filters: Pick<
     TransactionListFilters,
@@ -38,7 +37,6 @@ export function countActiveFilters(filters: TransactionListFilters): number {
   return n
 }
 
-/** Active filters that belong on the filter icon badge + chip row. */
 export function countSheetFilters(filters: TransactionListFilters): number {
   let n = 0
   if (

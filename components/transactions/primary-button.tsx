@@ -7,10 +7,6 @@ type PrimaryButtonProps = React.ComponentProps<'button'> & {
   loading?: boolean
 }
 
-/**
- * Orange CTA — uses text-orange-btn-text (WCAG on orange in light mode).
- * Smart-Form-Controls: pass disabled when pristine / invalid.
- */
 export function PrimaryButton({
   className,
   loading,

@@ -19,7 +19,6 @@ export const dynamic = 'force-static'
 
 const GITHUB_URL = 'https://github.com/Venmarc/Ledger'
 
-/** Lucide removed brand logos; inline GitHub mark keeps CTA honest. */
 function GitHubIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -94,12 +93,7 @@ const TECH_STACK = [
 export default function Home() {
   return (
     <div className="flex flex-col bg-bg-base font-sans antialiased text-text-primary selection:bg-orange/30 selection:text-orange">
-      {/* ================================================================
-          FIRST SCREEN — fills the browser window (Effects_Glossary #2)
-          Nav + hero share one 100dvh block. Soft pool glow at bottom (#1).
-          ================================================================ */}
       <div className="section-pool-glow flex min-h-[100dvh] flex-col">
-        {/* z-0: art — tiny blur CSS bg paints first; sharp WebP swaps in */}
         <div className="hero-media" aria-hidden="true">
           <Image
             src="/hero/ledger-hero.webp"
@@ -110,10 +104,8 @@ export default function Home() {
             sizes="100vw"
             quality={70}
             className="hero-media-img"
-            // Decorative only — text already carries meaning
           />
         </div>
-        {/* z-1: film under copy + glows. Tune --hero-film-opacity in globals.css */}
         <div className="hero-film" aria-hidden="true" />
 
         <header className="relative z-50 flex w-full items-center justify-between border-b border-border bg-bg-surface/80 px-6 py-4 backdrop-blur-md md:px-12">
@@ -123,9 +115,6 @@ export default function Home() {
             <ThemeToggle />
 
             <AuthShow when="signed-out">
-              {/* Nav = Theme Toggle -> GitHub -> Sign In (deliberate deviation from
-                  PAGE_SPECS.md's View Demo primary CTA — see NOTES.md Gate 1 entry).
-                  Real sign-up stays reachable via the hero CTA and /sign-in itself. */}
               <a
                 href={GITHUB_URL}
                 target="_blank"
@@ -159,7 +148,6 @@ export default function Home() {
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
               <div className="space-y-6 text-left lg:col-span-7">
                 <h1 className="max-w-xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-text-primary md:text-6xl">
-                  {/* ₦ is outside Space Grotesk; system stack carries the currency glyph */}
                   Track every{' '}
                   <span className="currency-naira" aria-label="naira">
                     ₦
@@ -208,7 +196,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Right column: dashboard screenshot inside the cursor-glow frame */}
               <div className="hidden lg:col-span-5 lg:block">
                 <CursorGlowCard
                   className="border-border bg-bg-surface/80 transition-[border-color] duration-300 hover:border-border-strong"
@@ -228,13 +215,8 @@ export default function Home() {
         </section>
       </div>
 
-      {/* ================================================================
-          SECOND SCREEN — product substance from PAGE_SPECS
-          Same soft pool glow treatment (#1).
-          ================================================================ */}
       <div className="section-pool-glow">
         <main className="relative z-10 mx-auto w-full max-w-[1100px] space-y-24 px-6 py-20 md:py-28">
-          {/* What it does */}
           <section className="space-y-8">
             <h2 className="border-b border-border pb-3 font-display text-2xl font-bold tracking-tight text-text-primary">
               What it does
@@ -257,7 +239,6 @@ export default function Home() {
             </div>
           </section>
 
-          {/* Tech Stack */}
           <section className="space-y-6">
             <h2 className="border-b border-border pb-3 font-display text-2xl font-bold tracking-tight text-text-primary">
               Tech Stack
@@ -274,7 +255,6 @@ export default function Home() {
             </ul>
           </section>
 
-          {/* Preview — real product screenshots (PAGE_SPECS: no broken images) */}
           <section className="space-y-4">
             <h2 className="border-b border-border pb-3 font-display text-2xl font-bold tracking-tight text-text-primary">
               Preview
@@ -304,7 +284,6 @@ export default function Home() {
             </p>
           </section>
 
-          {/* CTA strip */}
           <section className="rounded-lg border border-border bg-bg-surface px-6 py-12 text-center md:px-12">
             <h2 className="mb-6 font-display text-2xl font-bold tracking-tight text-text-primary md:text-3xl">
               See it in action

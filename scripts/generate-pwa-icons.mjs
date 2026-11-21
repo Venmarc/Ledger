@@ -1,11 +1,3 @@
-/**
- * Generates PWA icons (192, 512, 512-maskable) from public/logo.svg,
- * replicating the apple-touch-logo.png composition (measured reference):
- *   tile #111111, glyph centered, width ≈45.6% / height ≈64.4% of the tile.
- * The maskable variant scales the glyph to fit the 80% safe zone.
- *
- * Usage: node scripts/generate-pwa-icons.mjs
- */
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
 
@@ -18,8 +10,6 @@ const OUT = {
   "public/icon-512-maskable.png": { size: 512, maskable: true, ...MASKABLE },
 };
 
-// sharp rasterizes logo.svg correctly only when explicit width/height are
-// injected (a bare viewBox render misplaces the glyphs).
 const svg = readFileSync("public/logo.svg", "utf-8").replace(
   "<svg ",
   '<svg width="1323" height="1323" '

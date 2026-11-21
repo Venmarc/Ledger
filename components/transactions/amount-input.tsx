@@ -17,10 +17,6 @@ type AmountInputProps = {
   name?: string
 }
 
-/**
- * Primary money field — tabular nums, ₦ prefix, decimal keypad on mobile.
- * Value is a plain decimal string for RHF (not formatted currency).
- */
 export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
   function AmountInput(
     {
@@ -39,7 +35,6 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
   ) {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const raw = e.target.value.replace(/,/g, '')
-      // Allow empty, digits, single decimal
       if (raw === '' || /^\d*\.?\d{0,2}$/.test(raw)) {
         onChange(raw)
       }
@@ -81,7 +76,6 @@ export const AmountInput = React.forwardRef<HTMLInputElement, AmountInputProps>(
             aria-describedby={error ? `${id}-error` : undefined}
             className={cn(
               'w-full min-w-0 bg-transparent font-body text-lg font-semibold tabular-nums text-text-primary',
-              /* Kill global focus outline on this field — ring is on the wrapper */
               'outline-none focus:outline-none focus-visible:outline-none',
               'placeholder:text-text-tertiary placeholder:font-medium',
               'disabled:opacity-50'

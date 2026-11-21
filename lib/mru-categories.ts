@@ -1,7 +1,6 @@
 const MRU_KEY = 'ledger-category-mru'
 const MAX = 12
 
-/** Most-recently-used category ids for Quick Add pill ordering. */
 export function getMruCategoryIds(): string[] {
   if (typeof window === 'undefined') return []
   try {
@@ -22,6 +21,5 @@ export function pushMruCategoryId(id: string): void {
     const next = [id, ...prev].slice(0, MAX)
     localStorage.setItem(MRU_KEY, JSON.stringify(next))
   } catch {
-    // ignore quota / private mode
   }
 }

@@ -19,8 +19,6 @@ export async function syncUserProfile() {
     console.error('Clerk getToken custom template error:', err)
   }
 
-  // Prefer JWT (RLS). Fall back to service role so pause/resume + missing JWT
-  // template cannot block profile creation entirely.
   const supabase = token
     ? await createClient(token)
     : createServiceClient()

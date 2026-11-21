@@ -1,9 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
 
-/**
- * Service-role client — bypasses RLS. Server-only.
- * Only use after Clerk auth() confirms userId, and always scope queries by that user_id.
- */
 export function createServiceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY

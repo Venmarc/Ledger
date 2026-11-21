@@ -9,7 +9,6 @@ type Props = {
   monthKey: string
 }
 
-/** PAGE_SPECS §PAGE 4 — Budget Health. Up to 4 cards, overspent first. */
 export function BudgetHealth({ monthKey }: Props) {
   const { data, isLoading, isError, error, refetch } = useBudgetsMonth(monthKey)
 

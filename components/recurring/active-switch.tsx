@@ -10,7 +10,6 @@ type Props = {
   className?: string
 }
 
-/** Minimal track/thumb toggle — no Switch primitive installed in the project yet. */
 export function ActiveSwitch({
   checked,
   onChange,
