@@ -34,16 +34,16 @@ function QueryPersistence({ queryClient }: { queryClient: QueryClient }) {
     });
   }, [userId]);
 
-  const previousUserId = React.useRef(userId);
+  const previousUserId = React.useRef<string | null | undefined>(undefined);
+  const hasSeenUser = React.useRef(false);
 
   React.useEffect(() => {
-    if (!persister) return;
+    if (!persister || !userId) return;
 
-    if (previousUserId.current !== userId) {
-      // A different account is now signed in (no full reload between them):
-      // drop the previous account's in-memory cache before hydrating this one.
+    if (hasSeenUser.current && previousUserId.current !== userId) {
       queryClient.clear();
     }
+    hasSeenUser.current = true;
     previousUserId.current = userId;
 
     const options = {
@@ -56,10 +56,7 @@ function QueryPersistence({ queryClient }: { queryClient: QueryClient }) {
     void persistQueryClientRestore(options).catch(() => {});
     const unsubscribe = persistQueryClientSubscribe(options);
 
-    return () => {
-      unsubscribe();
-      previousUserId.current = undefined;
-    };
+    return unsubscribe;
   }, [persister, queryClient, userId]);
 
   return null;
