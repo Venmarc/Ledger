@@ -1,0 +1,149 @@
+:root {
+  --ease-lab-snappy: linear(0.0000, 0.0064 1.25%, 0.0257 2.58%, 0.0599 4.08%, 0.1068 5.67%, 0.2093 8.50%, 0.5617 17.33%, 0.6656 20.33%, 0.7505 23.17%, 0.8219 26.00%, 0.8817 28.92%, 0.9298 31.92%, 0.9675 35.08%, 0.9935 38.17%, 1.0115 41.42%, 1.0228 45.00%, 1.0280 49.17%, 1.0263 55.50%, 1.0104 70.25%, 1.0040 78.67%, 1);
+  --duration-lab-snappy: 467ms;
+  --ease-lab-tactile: linear(0.0000, 0.0059 1.25%, 0.0251 2.67%, 0.0571 4.17%, 0.1008 5.75%, 0.2021 8.75%, 0.5468 18.00%, 0.6466 21.08%, 0.7310 24.08%, 0.8021 27.08%, 0.8604 30.08%, 0.9092 33.25%, 0.9471 36.50%, 0.9760 39.92%, 0.9967 43.58%, 1.0105 47.67%, 1.0177 52.33%, 1.0187 59.42%, 1.0045 81.92%, 1);
+  --duration-lab-tactile: 400ms;
+  --ease-lab-glide: linear(0.0000, 0.0060 1.25%, 0.0255 2.67%, 0.0579 4.17%, 0.1022 5.75%, 0.2018 8.67%, 0.5476 17.83%, 0.6488 20.92%, 0.7342 23.92%, 0.8042 26.83%, 0.8633 29.83%, 0.9125 33.00%, 0.9506 36.25%, 0.9788 39.58%, 0.9991 43.17%, 1.0125 47.17%, 1.0194 51.75%, 1.0201 58.33%, 1.0045 81.17%, 1);
+  --duration-lab-glide: 538ms;
+}
+
+@keyframes lab-grow-y {
+  from {
+    transform: scaleY(0.03);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.stb-col-anim {
+  transform-origin: bottom center;
+  animation: lab-grow-y var(--duration-lab-snappy) var(--ease-lab-snappy) backwards;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+
+.stb-col {
+  translate: 0 0;
+  scale: 1 1;
+  transform-origin: bottom center;
+  will-change: translate, scale;
+  transition:
+    translate var(--duration-lab-tactile) var(--ease-lab-tactile),
+    scale var(--duration-lab-tactile) var(--ease-lab-tactile);
+}
+
+.stb-col[data-on="true"] {
+  z-index: 10;
+  translate: 0 -5px;
+  scale: 1.08 1.02;
+}
+
+.stb-col[data-near="1"] {
+  z-index: 5;
+  translate: 0 -2px;
+  scale: 1.03 1.008;
+}
+
+.stb-col[data-near="2"] {
+  z-index: 2;
+  translate: 0 -0.5px;
+  scale: 1.01 1;
+}
+
+.stb-seg {
+  background-color: var(--c);
+  transition:
+    background-color 140ms ease,
+    box-shadow 180ms ease,
+    filter 160ms ease;
+}
+
+.stb-col[data-on="true"] .stb-seg {
+  filter: brightness(1.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 14px -4px rgba(0, 0, 0, 0.55);
+}
+
+.stb-col[data-near="1"] .stb-seg {
+  background-color: color-mix(in srgb, var(--c) 74%, var(--color-bg-surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.stb-col[data-near="2"] .stb-seg {
+  background-color: color-mix(in srgb, var(--c) 52%, var(--color-bg-surface));
+}
+
+.stb-root[data-scrub="true"] .stb-col:not([data-on="true"]):not([data-near="1"]):not([data-near="2"]) .stb-seg {
+  background-color: color-mix(in srgb, var(--c) 32%, var(--color-bg-surface));
+}
+
+.stb-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 12;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-text-primary);
+  border-radius: 7px;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform var(--duration-lab-glide) var(--ease-lab-glide),
+    opacity 160ms ease-out;
+}
+
+.stb-root[data-scrub="true"] .stb-ring {
+  opacity: 1;
+}
+
+.stb-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform var(--duration-lab-glide) var(--ease-lab-glide),
+    opacity 160ms ease-out;
+}
+
+.stb-root[data-scrub="true"] .stb-tip {
+  opacity: 1;
+}
+
+.lab-press {
+  transition:
+    transform var(--duration-lab-tactile) var(--ease-lab-tactile),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 160ms ease;
+}
+
+.lab-press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stb-col-anim {
+    animation: none !important;
+  }
+
+  .stb-col {
+    translate: 0 0 !important;
+    scale: 1 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  .stb-ring,
+  .stb-tip,
+  .stb-seg,
+  .lab-press {
+    transition-duration: 1ms !important;
+  }
+}

@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   getCategoryBreakdown,
+  getDailyCategoryStacks,
   getDailyTrend,
   getMoneyLeaks,
   getMonthComparison,
@@ -28,6 +29,18 @@ export function useCategoryBreakdown(monthKey: string = currentMonthKey()) {
     queryKey: queryKeys.analytics.breakdown(monthKey),
     queryFn: async () => {
       const result = await getCategoryBreakdown(monthKey)
+      if (!result.ok) throw new Error(result.error)
+      return result.data
+    },
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useDailyCategoryStacks(monthKey: string = currentMonthKey()) {
+  return useQuery({
+    queryKey: queryKeys.analytics.dailyStacks(monthKey),
+    queryFn: async () => {
+      const result = await getDailyCategoryStacks(monthKey)
       if (!result.ok) throw new Error(result.error)
       return result.data
     },

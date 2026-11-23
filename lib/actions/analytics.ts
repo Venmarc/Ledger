@@ -8,6 +8,8 @@ import type {
   CategoryBreakdown,
   CategoryMonthComparison,
   CategorySummary,
+  DailyCategoryStackPoint,
+  DailyCategoryStackSegment,
   DailyTrendPoint,
   MoneyLeak,
   MonthComparison,
@@ -366,6 +368,118 @@ export async function getDailyTrend(
       date: dateStr,
       dayLabel: `${d.getDate()}`,
       amount: amountByDate.get(dateStr) ?? 0,
+    })
+  }
+
+  return ok(points)
+}
+
+const AXIS_MONTH_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const
+
+export async function getDailyCategoryStacks(
+  monthKey: string
+): Promise<ActionResult<DailyCategoryStackPoint[]>> {
+  const ctx = await getAuthedContext()
+  if (!ctx.ok) return fail(ctx.error)
+
+  const from = monthStart(monthKey)
+  const to = monthEnd(monthKey)
+
+  const { data, error } = await ctx.supabase
+    .from("transactions")
+    .select(TRANSACTION_WITH_CATEGORY)
+    .eq("user_id", ctx.userId)
+    .eq("type", "expense")
+    .gte("transaction_date", from)
+    .lte("transaction_date", to)
+
+  if (error) {
+    console.error("getDailyCategoryStacks:", error)
+    return fail("Could not load category spending timeline")
+  }
+
+  const monthTotals = new Map<string, number>()
+  const byDateAndCat = new Map<
+    string,
+    Map<string, { categoryId: string; categoryName: string; amount: number }>
+  >()
+
+  for (const row of (data ?? []) as unknown as TransactionWithCategory[]) {
+    const cat = normalizeCategory(row.categories)
+    if (!cat) continue
+    const amt = parseAmount(row.amount)
+    if (amt <= 0) continue
+
+    monthTotals.set(cat.id, round2dp((monthTotals.get(cat.id) ?? 0) + amt))
+
+    let dayMap = byDateAndCat.get(row.transaction_date)
+    if (!dayMap) {
+      dayMap = new Map()
+      byDateAndCat.set(row.transaction_date, dayMap)
+    }
+    const existing = dayMap.get(cat.id)
+    if (existing) {
+      existing.amount = round2dp(existing.amount + amt)
+    } else {
+      dayMap.set(cat.id, {
+        categoryId: cat.id,
+        categoryName: cat.name,
+        amount: round2dp(amt),
+      })
+    }
+  }
+
+  const rankedCategoryIds = Array.from(monthTotals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id)
+  const toneByCategoryId = new Map<string, number>(
+    rankedCategoryIds.map((id, idx) => [id, Math.min(idx, 4)])
+  )
+
+  const start = new Date(`${from}T00:00:00Z`)
+  const end = new Date(`${to}T00:00:00Z`)
+  const points: DailyCategoryStackPoint[] = []
+
+  for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+    const dateStr = d.toISOString().slice(0, 10)
+    const dayNum = d.getUTCDate()
+    const monthShort = AXIS_MONTH_SHORT[d.getUTCMonth()]
+    const dayMap = byDateAndCat.get(dateStr)
+
+    const segments: DailyCategoryStackSegment[] = dayMap
+      ? Array.from(dayMap.values())
+          .sort((a, b) => b.amount - a.amount)
+          .map((entry) => ({
+            categoryId: entry.categoryId,
+            categoryName: entry.categoryName,
+            amount: entry.amount,
+            toneIndex: toneByCategoryId.get(entry.categoryId) ?? 4,
+          }))
+      : []
+
+    const total = round2dp(
+      segments.reduce((sum, seg) => sum + seg.amount, 0)
+    )
+
+    points.push({
+      date: dateStr,
+      dayLabel: `${dayNum}`,
+      axisLabel: `${monthShort} ${dayNum}`,
+      total,
+      segments,
     })
   }
 

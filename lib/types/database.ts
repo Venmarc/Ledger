@@ -216,3 +216,18 @@ export interface MoneyLeak {
   monthsOverBudget: number
   averageOverspend: number
 }
+
+export interface DailyCategoryStackSegment {
+  categoryId: string
+  categoryName: string
+  amount: number
+  toneIndex: number
+}
+
+export interface DailyCategoryStackPoint {
+  date: string
+  dayLabel: string
+  axisLabel: string
+  total: number
+  segments: DailyCategoryStackSegment[]
+}

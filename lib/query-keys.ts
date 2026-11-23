@@ -58,6 +58,8 @@ export const queryKeys = {
       [...queryKeys.analytics.all(), 'incomeExpense', monthKey] as const,
     breakdown: (monthKey: string) =>
       [...queryKeys.analytics.all(), 'breakdown', monthKey] as const,
+    dailyStacks: (monthKey: string) =>
+      [...queryKeys.analytics.all(), 'dailyStacks', monthKey] as const,
     comparison: (monthKey: string) =>
       [...queryKeys.analytics.all(), 'comparison', monthKey] as const,
     leaks: (monthKey: string) =>

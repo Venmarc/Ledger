@@ -38,6 +38,7 @@ export {
 export {
   useMonthIncomeExpense,
   useCategoryBreakdown,
+  useDailyCategoryStacks,
   useMonthComparison,
   useMoneyLeaks,
   useDailyTrend,
