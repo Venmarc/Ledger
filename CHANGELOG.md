@@ -35,3 +35,26 @@
 - feat: CSV export — transactions + monthly summary (8c57da7)
 - feat: PWA — manifest, service worker, offline dashboard (59a5273)
 
+## 2026-11-18
+
+- Merge branch 'feat/csv-import' into main (8d6914d)
+- fix(ui): polish quick-add sheet, truncate import filename, add mobile swipe-down (2de5df6)
+- feat: add CSV transaction import in Quick Add sheet (e7ca632)
+
+
+## 2026-11-20
+
+- docs: remove personal address from project notes (39c9750)
+- chore(assets): add mobile screen captures (9bcead5)
+
+
+## 2026-11-21
+
+- chore: remove source comments (e46875b)
+- fix(dashboard): keep first-load queries (4ff8643)
+
+
+## 2026-11-23
+
+- feat(analytics): replace breakdown chart with tactile stacked bars (762e268)
+
