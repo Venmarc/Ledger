@@ -1,7 +1,7 @@
-export type RibbonKind = 'ribbon' | 'silk'
+export type GradientKind = 'fluted'
 
 export interface LedgerGradientParams {
-  kind: RibbonKind
+  kind: GradientKind
   colors: readonly string[]
   background: string
   speed: number
@@ -11,6 +11,39 @@ export interface LedgerGradientParams {
   blur: number
   grain: number
   seed: number
+  dither: { enabled: boolean; cell: number; levels: number }
+  interaction: { pointer: number; scroll: number }
+}
+
+export const LANTERN_PRESET: Record<'dark' | 'light', LedgerGradientParams> = {
+  dark: {
+    background: '#060401',
+    blur: 0.5,
+    colors: ['#3d2304', '#b8650c', '#ffb340', '#fff1c9'],
+    dither: { cell: 3, enabled: false, levels: 8 },
+    grain: 0.16,
+    interaction: { pointer: 0.15, scroll: 0.1 },
+    kind: 'fluted',
+    loopSeconds: 12,
+    scale: 1,
+    seed: 23,
+    speed: 2,
+    warp: 0.4,
+  },
+  light: {
+    background: '#F6F6F4',
+    blur: 0.52,
+    colors: ['#f7e3c6', '#f5a642', '#ea580c', '#9a3412'],
+    dither: { cell: 3, enabled: false, levels: 8 },
+    grain: 0.14,
+    interaction: { pointer: 0.15, scroll: 0.1 },
+    kind: 'fluted',
+    loopSeconds: 12,
+    scale: 1,
+    seed: 23,
+    speed: 2,
+    warp: 0.4,
+  },
 }
 
 export interface MountedLedgerGradient {
@@ -22,6 +55,8 @@ type Rgb = readonly [number, number, number]
 type Oklab = readonly [number, number, number]
 
 const HEX_RE = /^#([0-9a-f]{3,8})$/i
+const LOOP_RADIUS = 0.6
+const LIVE_FPS = 60
 
 function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
@@ -75,6 +110,7 @@ precision highp float;
 precision highp int;
 
 uniform vec2 u_full;
+uniform vec4 u_tile;
 uniform vec2 u_loop;
 uniform vec2 u_seed;
 uniform float u_scale;
@@ -82,9 +118,12 @@ uniform float u_warp;
 uniform float u_blur;
 uniform float u_grain;
 uniform float u_frame;
+uniform vec3 u_dither;
 uniform vec3 u_colors[6];
 uniform int u_count;
 uniform vec3 u_bg;
+uniform vec3 u_pointer;
+uniform float u_scroll;
 
 out vec4 outColor;
 
@@ -126,21 +165,6 @@ float flowNoise(vec2 p, float layer) {
   return snoise2(p + u_seed + drift(layer) + vec2(layer * 7.13, layer * 3.71));
 }
 
-vec2 loopTurn() {
-  float r = length(u_loop);
-  return r > 1e-6 ? u_loop / r : vec2(1.0, 0.0);
-}
-
-float turnSin(float a, vec2 cs) {
-  return sin(a) * cs.x - cos(a) * cs.y;
-}
-
-mat2 rot2(float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return mat2(c, s, -s, c);
-}
-
 float safeTanh(float x) {
   return tanh(clamp(x, -9.0, 9.0));
 }
@@ -173,8 +197,13 @@ vec3 filmGrade(vec3 lab) {
   return vec3(l, lab.yz * k);
 }
 
-float seedAngle() {
-  return fract(u_seed.x * 0.1371 + u_seed.y * 0.0713) * 6.28318530718;
+float vignette(vec2 p, float amount) {
+  vec2 q = p / (0.5 * u_full / min(u_full.x, u_full.y));
+  return 1.0 - amount * smoothstep(0.35, 1.45, dot(q, q) * 0.55);
+}
+
+vec2 frameHalf() {
+  return 0.5 * u_full / min(u_full.x, u_full.y);
 }
 
 vec3 labMix(vec3 a, vec3 b, float t) {
@@ -198,133 +227,91 @@ vec3 ramp(float t) {
   f = f * f * (3.0 - 2.0 * f);
   return labMix(paletteColor(i), paletteColor(i + 1), f);
 }
+
+vec2 interact(vec2 p) {
+  vec2 half_ = frameHalf();
+  vec2 ptr = (u_pointer.xy - 0.5) * 2.0 * half_;
+  ptr.y = -ptr.y;
+  vec2 d = p - ptr;
+  float f = exp(-dot(d, d) * 5.0) * u_pointer.z;
+  p -= d * f * 0.45;
+  p.y += u_scroll * 0.08 * (0.6 + 0.4 * sin(p.x * 3.0));
+  return p;
+}
 `
 
-const RIBBON_GLSL = `
-float ribbonCos(float a, vec2 cs) {
-  return cos(a) * cs.x + sin(a) * cs.y;
-}
-
-vec3 ribbonLayer(vec3 lab, vec2 p, float angle, float offset, float layer, float far, float ph, vec2 t1, vec2 t2, float lightBg) {
-  vec2 q = rot2(angle) * p * u_scale;
-  float s = q.x;
-  float amp = 0.1 + 0.12 * u_warp;
-  float a1 = 1.5 * s + layer + 2.0 * ph;
-  float a2 = 2.9 * s + 2.0 * layer - ph;
-  float wobble = 0.03 * flowNoise(vec2(s * 0.6, layer), layer);
-  float centre = offset + amp * turnSin(a1, t1) + 0.04 * turnSin(a2, t2) + wobble;
-  float dc = amp * 1.5 * ribbonCos(a1, t1) + 0.116 * ribbonCos(a2, t2);
-  float dist = (q.y - centre) / sqrt(1.0 + dc * dc);
-
-  float twist = (0.6 + 1.1 * u_warp) * s + 1.7 * layer + 0.6 + 1.3 * ph;
-  float turn = ribbonCos(twist, t1);
-  float facing = abs(turn);
-  float width = (0.24 - 0.08 * far) * (0.14 + 0.86 * facing) + 0.002;
-  float u = dist / width;
-  float side = turn / (facing + 0.12);
-
-  float focus = smoothstep(-0.4, 0.8, sin(0.9 * s + 1.3 * layer + 0.5 - ph));
-  float px = u_scale / min(u_full.x, u_full.y);
-  float soft = 1.5 * px + (0.006 + 0.055 * u_blur) * (1.0 - focus) + 0.04 * far * (0.4 + u_blur);
-  float alpha = 1.0 - smoothstep(width - soft, width + soft, abs(dist));
-
-  float slide = 0.22 * sin(0.8 * s + 2.3 * layer + ph);
-  float across = clamp(0.5 + 0.5 * u * side + slide, 0.0, 1.0);
-  vec3 col = ramp(across);
-  col = labMix(col, u_bg, 0.18 * (1.0 - smoothstep(-0.6, 0.0, side)) + 0.25 * far);
-  float curl = exp(-pow((u * side - 0.25) / 0.45, 2.0)) * facing;
-  col.x += (0.07 - 0.05 * lightBg) * curl;
-  float lit = abs(0.85 * turn - 0.5 * turnSin(twist, t1));
-  col.x *= mix(mix(0.62, 0.84, lightBg), 1.04, lit);
-  float edge = smoothstep(0.7, 1.0, abs(u)) * facing;
-  col = labMix(col, labMix(ramp(1.0 - across), vec3(1.0, 0.0, 0.0), 0.5 - 0.5 * lightBg), 0.35 * edge);
-
-  float opacity = mix(0.88, 0.72, lightBg) - 0.28 * far;
-  float halo = exp(-max(abs(dist) - width, 0.0) / (0.04 + 0.09 * u_blur)) * (1.0 - lightBg);
-  lab = labMix(lab, col, 0.24 * halo * opacity);
-  lab = labMix(lab, col, alpha * opacity);
-  float crease = exp(-pow(dist / (0.003 + soft), 2.0)) * pow(1.0 - facing, 6.0);
-  vec3 hot = labMix(ramp(0.5), vec3(1.0, 0.0, 0.0), 0.6 - 0.6 * lightBg);
-  lab = labMix(lab, hot, clamp(crease * opacity, 0.0, 1.0));
-  return lab;
+const FLUTED_GLSL = `
+vec2 flLight(vec2 q, vec2 h, float mode, float side) {
+  float soft = 0.5 + 0.9 * u_blur;
+  float ribbon = 0.0;
+  if (mode != 1.0) {
+    float a = -0.6 + (side - 0.5) * 0.9;
+    vec2 dir = vec2(cos(a), sin(a));
+    vec2 n = vec2(-dir.y, dir.x);
+    float u = dot(q, dir);
+    float v = dot(q, n) - 0.18 * sin(u * 2.2 + 1.3 * side) * h.y;
+    v += 0.1 * flowNoise(vec2(u * 0.8, 0.2), 1.0);
+    float w = 0.13 * soft;
+    float lip = v > 0.0 ? exp(-v * v / (0.5 * w * w)) : exp(v / (1.4 * w));
+    float glow = exp(-abs(v) / (5.0 * w));
+    float v2 = v + 0.3 + 0.06 * flowNoise(vec2(u * 0.7, 2.1), 2.0);
+    float fold = 0.3 * (v2 > 0.0 ? exp(-v2 * v2 / (0.2 * w * w)) : exp(v2 / (2.0 * w)));
+    ribbon = (0.95 * lip + 0.15 * glow + 0.75 * fold) * (0.8 + 0.2 * flowNoise(vec2(u * 1.5, 3.0), 3.0));
+  }
+  float column = 0.0;
+  float core = 0.0;
+  if (mode == 1.0) {
+    vec2 c = vec2((side - 0.5) * 1.1 * h.x, -1.35 * h.y) + vec2(0.06, 0.03) * drift(4.0);
+    float radius = 1.05 * h.y + 0.3 * h.x * abs(side - 0.5);
+    vec2 d = (q - c) * vec2(0.8, 1.0);
+    float r = length(d);
+    float x = r - radius + 0.03 * flowNoise(d * 1.4, 5.0);
+    float crown = 0.45 + 0.55 * smoothstep(-0.2, 1.0, d.y / max(r, 1e-3));
+    float w = 0.08 * soft;
+    float rim = exp(-x * x / (w * w));
+    float body = x < 0.0 ? exp(x / (0.3 * soft)) : exp(-x / (0.22 * soft));
+    column = 0.85 * (0.5 * rim + 0.75 * body) * crown;
+  } else if (mode == 2.0) {
+    float x0 = (side - 0.5) * 0.9 * h.x + 0.04 * drift(4.0).x + 0.025 * flowNoise(vec2(0.5, q.y * 1.2), 7.0);
+    float dx = q.x - x0;
+    float tall = smoothstep(-1.2 * h.y, 0.3 * h.y, q.y + 0.15 * flowNoise(vec2(0.3, q.y), 5.0));
+    core = exp(-dx * dx / (0.006 * soft)) * mix(0.6, 1.0, tall);
+    column = 0.85 * core + 0.35 * exp(-abs(dx) / (0.16 * soft)) * mix(0.55, 1.0, tall);
+  }
+  return vec2(ribbon + column, core);
 }
 
 vec3 kindColor(vec2 p, vec2 uv) {
-  float sa = seedAngle();
-  vec2 t1 = loopTurn();
-  vec2 t2 = vec2(t1.x * t1.x - t1.y * t1.y, 2.0 * t1.x * t1.y);
-  float lightBg = smoothstep(0.55, 0.75, u_bg.x);
-  float a0 = 0.32 * sin(sa) + 0.18;
-  float a1 = a0 - (0.72 + 0.25 * cos(sa * 1.3));
-  vec3 lab = u_bg;
-  lab = ribbonLayer(lab, p, a1, -0.07 * sin(sa * 1.7), 3.0, 1.0, sa * 1.7, t1, t2, lightBg);
-  lab = ribbonLayer(lab, p, a0, 0.05 * cos(sa * 2.1), 1.0, 0.0, sa * 1.7, t1, t2, lightBg);
+  vec2 h = frameHalf();
+  float minSide = min(u_full.x, u_full.y);
+  float mode = floor(fract(u_seed.x * 0.0731 + 0.5) * 3.0);
+  float side = fract(u_seed.y * 0.0917 + 0.5);
+
+  float w = (2.0 * h.x) / (36.0 * u_scale);
+  float x = p.x / w;
+  float xf = x + 0.32 * sin(x * 0.61 + 1.7) + 0.18 * sin(x * 1.37 + 0.4);
+  float u = fract(xf);
+  float idx = floor(xf);
+  float shift = (0.3 + 1.6 * u_warp) * w;
+  vec2 q = p;
+  q.x += (u - 0.5) * shift;
+  q.y += (u - 0.5) * shift * 0.35 * sin(idx * 2.3);
+
+  vec2 light = flLight(q, h, mode, side);
+  float t = clamp(pow(light.x, 1.15), 0.0, 1.0);
+  vec3 col = ramp(t);
+  col = labMix(col, paletteColor(u_count - 1), light.y * 0.85);
+  vec3 lab = labMix(u_bg, col, smoothstep(0.0, 0.45, t));
+
+  float seen = clamp(length(lab - u_bg) * 4.0, 0.0, 1.0);
+  lab.x *= 1.0 + 0.07 * seen * (fract(sin(idx * 12.9898) * 43758.5453) - 0.5);
+  float curve = sin(u * 3.14159265);
+  lab.x += (0.05 * exp(-pow((u - 0.28) / 0.07, 2.0)) - 0.04 * (1.0 - curve)) * mix(0.35, 1.0, seen);
+  float seamPx = min(u, 1.0 - u) * w * minSide;
+  lab.x -= 0.05 * (1.0 - smoothstep(0.0, 1.2, seamPx)) * seen;
+  float lightBg = smoothstep(0.55, 0.85, u_bg.x);
+  lab.x *= vignette(p, 0.3 * (1.0 - lightBg));
   return filmGrade(lab);
-}
-`
-
-const SILK_GLSL = `
-float silkPhase(vec2 q, vec2 t1, vec2 t2, float ph) {
-  float x = q.x;
-  float centre = 0.075 * turnSin(1.25 * x + 0.7 + ph, t1) + 0.05 * turnSin(2.7 * x - 1.9 + 2.0 * ph, t2);
-  float spread = 1.0 + 0.22 * turnSin(1.6 * x + 2.1 - ph, t1) + 0.3 * sin(0.9 * x + 4.0 + 3.0 * ph);
-  float twist = flowNoise(vec2(x * 0.5, q.y * 0.8), 2.0);
-  return (q.y - centre) * spread + (0.02 + 0.07 * u_warp) * twist;
-}
-
-vec3 kindColor(vec2 p, vec2 uv) {
-  float sa = seedAngle();
-  float tilt = 0.35 * sin(sa);
-  vec2 q = rot2(tilt) * p;
-  q.y -= 0.02 + 0.1 * cos(sa * 1.7);
-  float ph = sa * 2.3;
-  vec2 t1 = loopTurn();
-  vec2 t2 = vec2(t1.x * t1.x - t1.y * t1.y, 2.0 * t1.x * t1.y);
-
-  float e = 0.0025;
-  float v = silkPhase(q, t1, t2, ph);
-  vec2 grad = vec2(silkPhase(q + vec2(e, 0.0), t1, t2, ph) - v, silkPhase(q + vec2(0.0, e), t1, t2, ph) - v) / e;
-
-  float x = q.x;
-  float bend = 0.45 * turnSin(1.1 * x + 0.4 + ph, t1) + 0.2 * sin(2.3 * x + 1.0 - ph);
-  float f1 = 5.5 * u_scale * (0.8 + 0.45 * fract(sa * 1.37));
-  float phi1 = v * f1 + bend;
-  vec2 slope = 0.7 * cos(phi1) * grad * f1;
-  vec3 n = normalize(vec3(-slope, 1.0));
-
-  vec3 light = normalize(vec3(0.3 * cos(sa * 2.3), 0.85, 0.4));
-  float diffuse = 0.5 + 0.5 * dot(n, light);
-  diffuse *= diffuse;
-  vec2 r = 2.0 * n.z * n.xy;
-  float w = mix(0.07, 0.3, u_blur);
-  float key = exp(-pow((r.y - 0.42) / w, 2.0));
-  float fill = exp(-pow((r.y - 0.12) / (2.4 * w), 2.0));
-  float spec = key * (0.75 + 0.25 * diffuse) + 0.38 * fill;
-
-  float lightBg = smoothstep(0.55, 0.75, u_bg.x);
-  vec3 body = mix(
-    labMix(u_bg, paletteColor(0), smoothstep(0.12, 0.9, diffuse)),
-    labMix(paletteColor(0), u_bg, 0.15 + 0.85 * diffuse),
-    lightBg
-  );
-  float facing = smoothstep(-0.25, 0.25, n.x);
-  vec3 tint = labMix(paletteColor(1), paletteColor(u_count > 2 ? 2 : 1), facing);
-  vec3 lab = labMix(body, tint, clamp(spec, 0.0, 1.0));
-  lab.x += (0.28 - 0.22 * lightBg) * spec * spec;
-
-  float top = 0.16;
-  float px = length(grad) / min(u_full.x, u_full.y);
-  float soft = max(px * 1.5, 1e-4) + 0.03 * u_blur;
-  float below = top - v;
-  float mask = smoothstep(-soft, soft, below);
-  float fade = exp(-max(below, 0.0) * mix(1.8, 1.2, u_blur));
-  float rim = exp(-pow(below / (soft + 0.006), 2.0));
-
-  vec3 back = labMix(u_bg, paletteColor(0), 0.14 * exp(-abs(below) * 5.0));
-  vec3 outLab = labMix(back, lab, mask * fade);
-  float catchLight = 0.45 + 0.55 * smoothstep(-0.6, 0.8, flowNoise(vec2(q.x * 0.9, 3.0), 5.0));
-  outLab = labMix(outLab, paletteColor(1), 0.85 * rim * catchLight);
-  return filmGrade(outLab);
 }
 `
 
@@ -363,11 +350,23 @@ float hash01(uvec2 p, uint s) {
   return float(hashU(p.x ^ hashU(p.y ^ hashU(s)))) / 4294967295.0;
 }
 
+const float BAYER[16] = float[16](
+  0.0, 8.0, 2.0, 10.0,
+  12.0, 4.0, 14.0, 6.0,
+  3.0, 11.0, 1.0, 9.0,
+  15.0, 7.0, 13.0, 5.0
+);
+
 void main() {
-  vec2 px = vec2(gl_FragCoord.x, u_full.y - gl_FragCoord.y);
-  vec2 uv = px / u_full;
-  vec2 p = (px - 0.5 * u_full) / min(u_full.x, u_full.y);
+  vec2 px = vec2(u_tile.x + gl_FragCoord.x, u_tile.y + (u_tile.w - gl_FragCoord.y));
+  bool dither = u_dither.x > 0.5;
+  vec2 cell = floor(px / u_dither.y);
+  vec2 samplePx = dither ? (cell + 0.5) * u_dither.y : px;
+
+  vec2 uv = samplePx / u_full;
+  vec2 p = (samplePx - 0.5 * u_full) / min(u_full.x, u_full.y);
   p.y = -p.y;
+  p = interact(p);
 
   vec3 rgb = linearToSrgb(oklabToLinear(kindColor(p, uv)));
 
@@ -375,20 +374,33 @@ void main() {
   uint frame = uint(u_frame);
   float n = hash01(ip, frame * 2u + 1u) + hash01(ip, frame * 2u + 2u) - 1.0;
   float lum = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-  float amp = u_grain * 0.2 * (0.55 + 0.9 * lum * (1.0 - lum)) + (1.0 / 255.0);
+  float amp = u_grain * 0.2 * (0.55 + 0.9 * lum * (1.0 - lum)) + (dither ? 0.0 : 1.0 / 255.0);
   rgb += n * amp;
+
+  if (dither) {
+    ivec2 b = ivec2(mod(cell, 4.0));
+    float threshold = (BAYER[b.y * 4 + b.x] + 0.5) / 16.0;
+    float steps = u_dither.z - 1.0;
+    rgb = floor(clamp(rgb, 0.0, 1.0) * steps + threshold) / steps;
+  }
 
   outColor = vec4(clamp(rgb, 0.0, 1.0), 1.0);
 }
 `
 
 function fallbackGradientCss(params: LedgerGradientParams): string {
-  const c0 = params.colors[0] ?? '#F97316'
-  const c1 = params.colors[1] ?? '#38BDF8'
-  const c2 = params.colors[2] ?? '#EA6C0A'
+  const stops = params.colors
+    .map((color, index) => {
+      const pct =
+        params.colors.length <= 1
+          ? 50
+          : 40 + (20 * index) / (params.colors.length - 1)
+      return `${color} ${pct.toFixed(1)}%`
+    })
+    .join(', ')
   return [
-    `linear-gradient(155deg, transparent 22%, color-mix(in oklab, ${c0} 48%, transparent) 42%, color-mix(in oklab, ${c1} 42%, transparent) 58%, transparent 78%)`,
-    `linear-gradient(28deg, transparent 35%, color-mix(in oklab, ${c2} 36%, transparent) 52%, transparent 72%)`,
+    'repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4.5%)',
+    `linear-gradient(155deg, transparent 30%, ${stops}, transparent 72%)`,
     params.background,
   ].join(', ')
 }
@@ -420,6 +432,12 @@ export function mountLedgerGradient(
   let elapsed = 0
   let disposed = false
 
+  const pointerTarget = { strength: 0, x: 0.5, y: 0.5 }
+  const pointer = { strength: 0, x: 0.5, y: 0.5 }
+  let scrollImpulse = 0
+  let scrollVelocity = 0
+  let lastScroll = { t: performance.now(), y: window.scrollY }
+
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   const isReduced = () => motionQuery.matches
 
@@ -436,6 +454,7 @@ export function mountLedgerGradient(
       antialias: false,
       depth: false,
       powerPreference: 'low-power',
+      preserveDrawingBuffer: true,
       stencil: false,
     })
   } catch {
@@ -455,23 +474,65 @@ export function mountLedgerGradient(
   }
 
   const context = gl
-  const programs = new Map<
-    RibbonKind,
-    {
-      program: WebGLProgram
-      uFull: WebGLUniformLocation | null
-      uLoop: WebGLUniformLocation | null
-      uSeed: WebGLUniformLocation | null
-      uScale: WebGLUniformLocation | null
-      uWarp: WebGLUniformLocation | null
-      uBlur: WebGLUniformLocation | null
-      uGrain: WebGLUniformLocation | null
-      uFrame: WebGLUniformLocation | null
-      uColors: WebGLUniformLocation | null
-      uCount: WebGLUniformLocation | null
-      uBg: WebGLUniformLocation | null
+  const vs = compileShader(context, context.VERTEX_SHADER, VERTEX_SHADER)
+  const fs = compileShader(
+    context,
+    context.FRAGMENT_SHADER,
+    `${FRAGMENT_PRELUDE}\n${FLUTED_GLSL}\n${FRAGMENT_POSTLUDE}`
+  )
+  const program = vs && fs ? context.createProgram() : null
+
+  if (!vs || !fs || !program) {
+    if (vs) context.deleteShader(vs)
+    if (fs) context.deleteShader(fs)
+    return {
+      setParams(patch) {
+        params = { ...params, ...patch }
+        applyFallback()
+      },
+      unmount() {
+        disposed = true
+      },
     }
-  >()
+  }
+
+  context.attachShader(program, vs)
+  context.attachShader(program, fs)
+  context.bindAttribLocation(program, 0, 'a_position')
+  context.linkProgram(program)
+  context.deleteShader(vs)
+  context.deleteShader(fs)
+
+  if (!context.getProgramParameter(program, context.LINK_STATUS)) {
+    context.deleteProgram(program)
+    return {
+      setParams(patch) {
+        params = { ...params, ...patch }
+        applyFallback()
+      },
+      unmount() {
+        disposed = true
+      },
+    }
+  }
+
+  const u = {
+    full: context.getUniformLocation(program, 'u_full'),
+    tile: context.getUniformLocation(program, 'u_tile'),
+    loop: context.getUniformLocation(program, 'u_loop'),
+    seed: context.getUniformLocation(program, 'u_seed'),
+    scale: context.getUniformLocation(program, 'u_scale'),
+    warp: context.getUniformLocation(program, 'u_warp'),
+    blur: context.getUniformLocation(program, 'u_blur'),
+    grain: context.getUniformLocation(program, 'u_grain'),
+    frame: context.getUniformLocation(program, 'u_frame'),
+    dither: context.getUniformLocation(program, 'u_dither'),
+    colors: context.getUniformLocation(program, 'u_colors'),
+    count: context.getUniformLocation(program, 'u_count'),
+    bg: context.getUniformLocation(program, 'u_bg'),
+    pointer: context.getUniformLocation(program, 'u_pointer'),
+    scroll: context.getUniformLocation(program, 'u_scroll'),
+  }
 
   const buffer = context.createBuffer()
   const vao = context.createVertexArray()
@@ -486,60 +547,17 @@ export function mountLedgerGradient(
   context.vertexAttribPointer(0, 2, context.FLOAT, false, 0, 0)
   context.bindVertexArray(null)
 
-  const getProgram = (kind: RibbonKind) => {
-    const existing = programs.get(kind)
-    if (existing) return existing
-    const vs = compileShader(context, context.VERTEX_SHADER, VERTEX_SHADER)
-    const body = kind === 'silk' ? SILK_GLSL : RIBBON_GLSL
-    const fs = compileShader(
-      context,
-      context.FRAGMENT_SHADER,
-      `${FRAGMENT_PRELUDE}\n${body}\n${FRAGMENT_POSTLUDE}`
-    )
-    if (!vs || !fs) return null
-    const program = context.createProgram()
-    if (!program) return null
-    context.attachShader(program, vs)
-    context.attachShader(program, fs)
-    context.bindAttribLocation(program, 0, 'a_position')
-    context.linkProgram(program)
-    context.deleteShader(vs)
-    context.deleteShader(fs)
-    if (!context.getProgramParameter(program, context.LINK_STATUS)) {
-      context.deleteProgram(program)
-      return null
-    }
-    const info = {
-      program,
-      uFull: context.getUniformLocation(program, 'u_full'),
-      uLoop: context.getUniformLocation(program, 'u_loop'),
-      uSeed: context.getUniformLocation(program, 'u_seed'),
-      uScale: context.getUniformLocation(program, 'u_scale'),
-      uWarp: context.getUniformLocation(program, 'u_warp'),
-      uBlur: context.getUniformLocation(program, 'u_blur'),
-      uGrain: context.getUniformLocation(program, 'u_grain'),
-      uFrame: context.getUniformLocation(program, 'u_frame'),
-      uColors: context.getUniformLocation(program, 'u_colors'),
-      uCount: context.getUniformLocation(program, 'u_count'),
-      uBg: context.getUniformLocation(program, 'u_bg'),
-    }
-    programs.set(kind, info)
-    return info
-  }
-
   const renderFrame = (timeSeconds: number) => {
     if (disposed || context.isContextLost()) return
     const width = canvas.width
     const height = canvas.height
     if (width === 0 || height === 0) return
-    const info = getProgram(params.kind)
-    if (!info) return
 
     const wrapped =
       ((timeSeconds % params.loopSeconds) + params.loopSeconds) %
       params.loopSeconds
     const phase = (2 * Math.PI * wrapped) / params.loopSeconds
-    const radius = params.speed * 0.6
+    const radius = params.speed * LOOP_RADIUS
     const lx = Math.cos(phase) * radius
     const ly = Math.sin(phase) * radius
     const [sx, sy] = seedOffset(params.seed)
@@ -547,26 +565,44 @@ export function mountLedgerGradient(
     const palette = new Float32Array(18)
     const count = Math.min(6, Math.max(2, params.colors.length))
     for (let i = 0; i < count; i += 1) {
-      const lab = srgbToOklab(parseHex(params.colors[i] ?? '#F97316'))
+      const lab = srgbToOklab(parseHex(params.colors[i] ?? '#ffb340'))
       palette.set([lab[0], lab[1], lab[2]], i * 3)
     }
-    const period = Math.max(1, Math.round(params.loopSeconds * 60))
-    const frameIndex = Math.floor(timeSeconds * 60) % period
+    const period = Math.max(1, Math.round(params.loopSeconds * LIVE_FPS))
+    const frameIndex =
+      ((Math.floor(timeSeconds * LIVE_FPS) % period) + period) % period
+    const scrollVal =
+      Math.tanh(scrollVelocity * params.interaction.scroll) * 1.2
+    const warpVal = Math.min(1.6, params.warp + Math.abs(scrollVal) * 0.5)
 
     context.viewport(0, 0, width, height)
-    context.useProgram(info.program)
+    context.useProgram(program)
     context.bindVertexArray(vao)
-    context.uniform2f(info.uFull, width, height)
-    context.uniform2f(info.uLoop, lx, ly)
-    context.uniform2f(info.uSeed, sx, sy)
-    context.uniform1f(info.uScale, params.scale)
-    context.uniform1f(info.uWarp, params.warp)
-    context.uniform1f(info.uBlur, params.blur)
-    context.uniform1f(info.uGrain, params.grain)
-    context.uniform1f(info.uFrame, frameIndex)
-    context.uniform3fv(info.uColors, palette)
-    context.uniform1i(info.uCount, count)
-    context.uniform3f(info.uBg, bgLab[0], bgLab[1], bgLab[2])
+    context.uniform2f(u.full, width, height)
+    context.uniform4f(u.tile, 0, 0, width, height)
+    context.uniform2f(u.loop, lx, ly)
+    context.uniform2f(u.seed, sx, sy)
+    context.uniform1f(u.scale, params.scale)
+    context.uniform1f(u.warp, warpVal)
+    context.uniform1f(u.blur, params.blur)
+    context.uniform1f(u.grain, params.grain)
+    context.uniform1f(u.frame, frameIndex)
+    context.uniform3f(
+      u.dither,
+      params.dither.enabled ? 1 : 0,
+      params.dither.cell,
+      params.dither.levels
+    )
+    context.uniform3fv(u.colors, palette)
+    context.uniform1i(u.count, count)
+    context.uniform3f(u.bg, bgLab[0], bgLab[1], bgLab[2])
+    context.uniform3f(
+      u.pointer,
+      pointer.x,
+      pointer.y,
+      isReduced() ? 0 : pointer.strength * params.interaction.pointer
+    )
+    context.uniform1f(u.scroll, isReduced() ? 0 : scrollVal)
     context.drawArrays(context.TRIANGLE_STRIP, 0, 4)
     context.bindVertexArray(null)
   }
@@ -579,6 +615,13 @@ export function mountLedgerGradient(
     const dt = lastNow === null ? 0 : Math.min(0.1, (now - lastNow) / 1000)
     lastNow = now
     elapsed += dt
+    const ease = 1 - Math.exp(-dt * 6)
+    pointer.x += (pointerTarget.x - pointer.x) * ease
+    pointer.y += (pointerTarget.y - pointer.y) * ease
+    pointer.strength += (pointerTarget.strength - pointer.strength) * ease
+    scrollImpulse *= Math.exp(-dt * 7)
+    scrollVelocity +=
+      (scrollImpulse - scrollVelocity) * (1 - Math.exp(-dt * 5))
     renderFrame(elapsed)
     if (shouldAnimate()) {
       raf = window.requestAnimationFrame(tick)
@@ -611,6 +654,34 @@ export function mountLedgerGradient(
     renderFrame(isReduced() ? 0 : elapsed)
   }
 
+  const onPointerMove = (event: PointerEvent) => {
+    if (params.interaction.pointer <= 0) return
+    const rect = canvas.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+    const x = (event.clientX - rect.left) / rect.width
+    const y = (event.clientY - rect.top) / rect.height
+    const inside = x >= -0.1 && x <= 1.1 && y >= -0.1 && y <= 1.1
+    pointerTarget.strength = inside ? 1 : 0
+    if (inside) {
+      pointerTarget.x = x
+      pointerTarget.y = y
+    }
+  }
+
+  const onPointerLeave = () => {
+    pointerTarget.strength = 0
+  }
+
+  const onScroll = () => {
+    const now = performance.now()
+    const dt = Math.max(1, now - lastScroll.t) / 1000
+    const dy = window.scrollY - lastScroll.y
+    lastScroll = { t: now, y: window.scrollY }
+    if (params.interaction.scroll <= 0) return
+    const velocity = dy / Math.max(1, window.innerHeight) / dt
+    scrollImpulse = Math.max(-6, Math.min(6, velocity))
+  }
+
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       const entry = entries[0]
@@ -629,6 +700,11 @@ export function mountLedgerGradient(
 
   intersectionObserver.observe(canvas)
   resizeObserver.observe(canvas)
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  document.documentElement.addEventListener('pointerleave', onPointerLeave, {
+    passive: true,
+  })
+  window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('visibilitychange', onVisibility)
   motionQuery.addEventListener('change', onMotionChange)
   resize()
@@ -647,16 +723,19 @@ export function mountLedgerGradient(
       }
       intersectionObserver.disconnect()
       resizeObserver.disconnect()
+      window.removeEventListener('pointermove', onPointerMove)
+      document.documentElement.removeEventListener(
+        'pointerleave',
+        onPointerLeave
+      )
+      window.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       motionQuery.removeEventListener('change', onMotionChange)
       if (!context.isContextLost()) {
-        for (const info of programs.values()) {
-          context.deleteProgram(info.program)
-        }
+        context.deleteProgram(program)
         context.deleteBuffer(buffer)
         context.deleteVertexArray(vao)
       }
-      programs.clear()
     },
   }
 }

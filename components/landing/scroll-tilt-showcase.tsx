@@ -1,12 +1,108 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { BarChart3, FileSpreadsheet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value))
+}
+
 export function ScrollTiltShowcase() {
   const [csvStep, setCsvStep] = useState<'upload' | 'preview'>('preview')
+  const leftCardRef = useRef<HTMLElement>(null)
+  const rightCardRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const leftCard = leftCardRef.current
+    const rightCard = rightCardRef.current
+    if (!leftCard || !rightCard) return
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const desktopQuery = window.matchMedia('(min-width: 768px)')
+
+    const clearStyles = () => {
+      leftCard.style.transform = ''
+      leftCard.style.opacity = ''
+      rightCard.style.transform = ''
+      rightCard.style.opacity = ''
+    }
+
+    let raf = 0
+    let lastLeft = -1
+    let lastRight = -1
+
+    const applyTilt = (
+      el: HTMLElement,
+      side: -1 | 1,
+      progress: number
+    ) => {
+      const eased = 1 - Math.pow(1 - progress, 2.2)
+      const inv = 1 - eased
+      const rotZ = side * 7 * inv
+      const rotY = -side * 9 * inv
+      const ty = 42 * inv
+      const scale = 0.95 + 0.05 * eased
+      const opacity = 0.62 + 0.38 * eased
+      el.style.transform = `perspective(1200px) rotate(${rotZ.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`
+      el.style.opacity = opacity.toFixed(3)
+    }
+
+    const computeProgress = (el: HTMLElement): number => {
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight || 800
+      const startY = vh * 0.98
+      const endY = vh * 0.28
+      return clamp01((startY - rect.top) / Math.max(1, startY - endY))
+    }
+
+    const tick = () => {
+      raf = 0
+      if (motionQuery.matches || !desktopQuery.matches) {
+        clearStyles()
+        return
+      }
+      const pLeft = computeProgress(leftCard)
+      const pRight = computeProgress(rightCard)
+      if (Math.abs(pLeft - lastLeft) > 0.0005) {
+        lastLeft = pLeft
+        applyTilt(leftCard, -1, pLeft)
+      }
+      if (Math.abs(pRight - lastRight) > 0.0005) {
+        lastRight = pRight
+        applyTilt(rightCard, 1, pRight)
+      }
+      raf = window.requestAnimationFrame(tick)
+    }
+
+    const sync = () => {
+      if (raf) {
+        window.cancelAnimationFrame(raf)
+        raf = 0
+      }
+      lastLeft = -1
+      lastRight = -1
+      if (motionQuery.matches || !desktopQuery.matches) {
+        clearStyles()
+        return
+      }
+      raf = window.requestAnimationFrame(tick)
+    }
+
+    sync()
+    motionQuery.addEventListener('change', sync)
+    desktopQuery.addEventListener('change', sync)
+    window.addEventListener('resize', sync)
+
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf)
+      motionQuery.removeEventListener('change', sync)
+      desktopQuery.removeEventListener('change', sync)
+      window.removeEventListener('resize', sync)
+      clearStyles()
+    }
+  }, [])
 
   return (
     <section
@@ -28,7 +124,10 @@ export function ScrollTiltShowcase() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-10">
-        <article className="ledger-tilt-card ledger-tilt-card--left overflow-hidden rounded-[14px] border border-border bg-bg-surface p-6 shadow-elevated sm:p-8">
+        <article
+          ref={leftCardRef}
+          className="ledger-tilt-card ledger-tilt-card--left overflow-hidden rounded-[14px] border border-border bg-bg-surface p-6 shadow-elevated sm:p-8"
+        >
           <div className="flex items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-elevated px-3 py-1 text-xs font-semibold text-azure">
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -51,18 +150,28 @@ export function ScrollTiltShowcase() {
             <div className="relative w-full max-w-[270px] overflow-hidden rounded-[14px] border border-border-strong bg-bg-base shadow-elevated">
               <div className="relative aspect-[750/1624] w-full">
                 <Image
-                  src="/analytics-breakdown-mobile.png"
+                  src="/mobile-dark-analytics.png"
                   alt="Ledger mobile Analytics page showing daily stacked category bars and Income vs Expenses totals in Naira"
                   fill
                   sizes="(max-width: 768px) 270px, 270px"
-                  className="object-cover object-top"
+                  className="ledger-theme-img-dark object-cover object-top"
+                />
+                <Image
+                  src="/mobile-light-analytics.png"
+                  alt="Ledger mobile Analytics page showing daily stacked category bars and Income vs Expenses totals in Naira"
+                  fill
+                  sizes="(max-width: 768px) 270px, 270px"
+                  className="ledger-theme-img-light object-cover object-top"
                 />
               </div>
             </div>
           </div>
         </article>
 
-        <article className="ledger-tilt-card ledger-tilt-card--right overflow-hidden rounded-[14px] border border-border bg-bg-surface p-6 shadow-elevated sm:p-8">
+        <article
+          ref={rightCardRef}
+          className="ledger-tilt-card ledger-tilt-card--right overflow-hidden rounded-[14px] border border-border bg-bg-surface p-6 shadow-elevated sm:p-8"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-elevated px-3 py-1 text-xs font-semibold text-orange">
               <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />

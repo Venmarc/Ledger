@@ -1,10 +1,10 @@
 'use client'
 
-import Link from 'next/link'
 import { UserButton } from '@clerk/nextjs'
 import { Logo } from '@/components/logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { AuthShow } from '@/components/landing/auth-show'
+import { PillCta } from '@/components/landing/pill-cta'
 
 const GITHUB_URL = 'https://github.com/Venmarc/Ledger'
 
@@ -36,23 +36,23 @@ export function ProgressiveHeader() {
 
         <nav
           aria-label="Landing sections"
-          className="hidden items-center gap-7 md:flex"
+          className="hidden items-center gap-2 md:flex"
         >
           <a
             href="#showcase"
-            className="text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
           >
             Walkthrough
           </a>
           <a
             href="#features"
-            className="text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
           >
             Analytics &amp; Import
           </a>
           <a
             href="#footer"
-            className="text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
+            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
           >
             Info
           </a>
@@ -62,31 +62,40 @@ export function ProgressiveHeader() {
           <ThemeToggle />
 
           <AuthShow when="signed-out">
-            <a
+            <PillCta
               href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Ledger on GitHub"
-              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-border-strong bg-bg-surface/75 px-3.5 text-sm font-semibold text-text-primary transition-colors duration-150 hover:bg-bg-subtle md:h-10 md:px-4"
-            >
-              <GitHubGlyph className="h-4 w-4" />
-              <span className="hidden sm:inline">GitHub</span>
-            </a>
-            <Link
+              external
+              restLabel="GitHub"
+              hoverLabel="View Source"
+              icon={<GitHubGlyph className="h-4 w-4 shrink-0" />}
+              showArrow={false}
+              variant="subtle"
+              size="sm"
+              ariaLabel="Ledger on GitHub"
+              labelClassName="hidden sm:inline"
+              className="px-3.5 sm:px-4"
+            />
+            <PillCta
               href="/sign-in"
-              className="pressable inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] bg-orange px-4 text-sm font-semibold text-orange-btn-text shadow-[0_4px_12px_rgba(249,115,22,0.22)] transition-colors duration-150 hover:bg-orange-hover md:h-10 md:px-5"
-            >
-              Sign In
-            </Link>
+              restLabel="Sign In"
+              hoverLabel="Sign In"
+              showArrow={false}
+              variant="accent"
+              size="sm"
+              className="px-4 md:px-5"
+            />
           </AuthShow>
 
           <AuthShow when="signed-in">
-            <Link
+            <PillCta
               href="/dashboard"
-              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-[10px] border border-border-strong bg-bg-surface/75 px-4 text-sm font-semibold text-text-primary transition-colors duration-150 hover:bg-bg-subtle md:h-10"
-            >
-              Dashboard
-            </Link>
+              restLabel="Dashboard"
+              hoverLabel="Open App"
+              showArrow={false}
+              variant="subtle"
+              size="sm"
+              className="px-4"
+            />
             <UserButton />
           </AuthShow>
         </div>

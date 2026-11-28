@@ -1,6 +1,7 @@
 import { LandingShell } from '@/components/landing/landing-shell'
 import { AuthShow } from '@/components/landing/auth-show'
 import { PillCta } from '@/components/landing/pill-cta'
+import { HeroSwarmBackground } from '@/components/landing/hero-swarm-background'
 import { HeroDashboardPreview } from '@/components/landing/hero-dashboard-preview'
 import { ShowcaseStage } from '@/components/landing/showcase-stage'
 import { ScrollTiltShowcase } from '@/components/landing/scroll-tilt-showcase'
@@ -30,8 +31,15 @@ export default function Home() {
         id="top"
         className="flex min-h-[100dvh] flex-col bg-bg-base font-sans antialiased text-text-primary selection:bg-orange/30 selection:text-orange"
       >
-        <section className="section-pool-glow relative flex min-h-[100dvh] items-center pt-20 pb-12 md:pt-24 md:pb-16">
-          <div className="relative z-10 mx-auto w-full max-w-[1160px] px-5 md:px-10">
+        <section className="relative flex min-h-[100dvh] items-center overflow-x-clip pt-20 pb-12 md:pt-24 md:pb-16">
+          <HeroSwarmBackground />
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-28 bg-gradient-to-b from-transparent to-bg-base"
+          />
+
+          <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[1160px] px-5 md:px-10">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
               <div className="space-y-6 text-left lg:col-span-6">
                 <h1 className="max-w-xl font-display text-4xl font-bold leading-[1.04] tracking-tight text-text-primary sm:text-5xl md:text-6xl">
@@ -51,7 +59,7 @@ export default function Home() {
                   clarity built for daily use.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="pointer-events-auto flex flex-wrap items-center gap-3 pt-1">
                   <AuthShow when="signed-out">
                     <PillCta
                       href="/sign-up"
@@ -62,7 +70,7 @@ export default function Home() {
                       href={GITHUB_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="pressable inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-border-strong bg-bg-surface px-6 text-base font-semibold text-text-primary transition-colors duration-150 hover:bg-bg-subtle"
+                      className="pressable inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border border-border-strong bg-bg-surface px-6 text-base font-semibold text-text-primary shadow-card transition-colors duration-150 hover:bg-bg-subtle"
                     >
                       <GitHubIcon className="h-5 w-5" />
                       <span>GitHub</span>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import {
   Car,
   Check,
@@ -11,54 +12,188 @@ import {
 } from 'lucide-react'
 import { useTheme } from '@/components/theme-provider'
 import {
+  LANTERN_PRESET,
   mountLedgerGradient,
-  type LedgerGradientParams,
+  type MountedLedgerGradient,
 } from '@/lib/gradient-engine/webgl-gradient'
 import { cn } from '@/lib/utils'
 
-const DARK_GRADIENT: LedgerGradientParams = {
-  kind: 'ribbon',
-  colors: ['#F97316', '#38BDF8', '#EA6C0A', '#0EA5E9'],
-  background: '#0A0A0A',
-  speed: 0.55,
-  loopSeconds: 20,
-  scale: 1.05,
-  warp: 0.42,
-  blur: 0.38,
-  grain: 0.08,
-  seed: 4,
-}
-
-const LIGHT_GRADIENT: LedgerGradientParams = {
-  kind: 'ribbon',
-  colors: ['#F97316', '#0369A1', '#FB923C', '#38BDF8'],
-  background: '#FAFAFA',
-  speed: 0.5,
-  loopSeconds: 20,
-  scale: 1.05,
-  warp: 0.38,
-  blur: 0.42,
-  grain: 0.05,
-  seed: 4,
-}
-
-type StageBeat = 'overview' | 'quick-add' | 'saving' | 'payoff'
+type StageBeat =
+  | 'overview'
+  | 'aim-add'
+  | 'tap-add'
+  | 'quick-add'
+  | 'tap-save'
+  | 'saving'
+  | 'payoff'
 
 const LOOP_MS = 16000
 
-const STEP_LABELS: { id: StageBeat; label: string }[] = [
-  { id: 'overview', label: '01 · Overview' },
-  { id: 'quick-add', label: '02 · Quick Add ₦' },
-  { id: 'payoff', label: '03 · Live Budget & Balance' },
-]
+function beatForElapsed(elapsed: number): StageBeat {
+  if (elapsed < 2200) return 'overview'
+  if (elapsed < 3500) return 'aim-add'
+  if (elapsed < 4200) return 'tap-add'
+  if (elapsed < 7400) return 'quick-add'
+  if (elapsed < 8200) return 'tap-save'
+  if (elapsed < 9400) return 'saving'
+  return 'payoff'
+}
+
+function zoomStyleForBeat(
+  beat: StageBeat,
+  reducedMotion: boolean
+): { transform: string; transformOrigin: string } {
+  if (reducedMotion) {
+    return { transform: 'scale(1)', transformOrigin: '50% 50%' }
+  }
+  switch (beat) {
+    case 'aim-add':
+      return { transform: 'scale(1.12)', transformOrigin: '92% 90%' }
+    case 'tap-add':
+      return { transform: 'scale(1.16)', transformOrigin: '92% 90%' }
+    case 'quick-add':
+      return { transform: 'scale(1.06)', transformOrigin: '50% 60%' }
+    case 'tap-save':
+      return { transform: 'scale(1.13)', transformOrigin: '50% 78%' }
+    case 'saving':
+      return { transform: 'scale(1.08)', transformOrigin: '50% 78%' }
+    case 'payoff':
+      return { transform: 'scale(1)', transformOrigin: '50% 42%' }
+    default:
+      return { transform: 'scale(1)', transformOrigin: '50% 50%' }
+  }
+}
+
+function cursorStyleForBeat(beat: StageBeat): {
+  left: string
+  top: string
+  opacity: number
+  pressed: boolean
+  rippleKey: string | null
+} {
+  switch (beat) {
+    case 'overview':
+      return {
+        left: '64%',
+        top: '38%',
+        opacity: 0,
+        pressed: false,
+        rippleKey: null,
+      }
+    case 'aim-add':
+      return {
+        left: 'calc(100% - 38px)',
+        top: 'calc(100% - 38px)',
+        opacity: 1,
+        pressed: false,
+        rippleKey: null,
+      }
+    case 'tap-add':
+      return {
+        left: 'calc(100% - 38px)',
+        top: 'calc(100% - 38px)',
+        opacity: 1,
+        pressed: true,
+        rippleKey: 'add',
+      }
+    case 'quick-add':
+      return {
+        left: '50%',
+        top: 'calc(50% + 128px)',
+        opacity: 1,
+        pressed: false,
+        rippleKey: null,
+      }
+    case 'tap-save':
+      return {
+        left: '50%',
+        top: 'calc(50% + 128px)',
+        opacity: 1,
+        pressed: true,
+        rippleKey: 'save',
+      }
+    case 'saving':
+      return {
+        left: '50%',
+        top: 'calc(50% + 128px)',
+        opacity: 0.75,
+        pressed: false,
+        rippleKey: null,
+      }
+    default:
+      return {
+        left: '70%',
+        top: '44%',
+        opacity: 0,
+        pressed: false,
+        rippleKey: null,
+      }
+  }
+}
+
+function StageCursor({
+  left,
+  top,
+  opacity,
+  pressed,
+  rippleKey,
+}: {
+  left: string
+  top: string
+  opacity: number
+  pressed: boolean
+  rippleKey: string | null
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute z-30 transition-[left,top,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+      style={{ left, top, opacity }}
+    >
+      {rippleKey && (
+        <span
+          key={rippleKey}
+          className="ledger-stage-ripple absolute -left-4 -top-4 h-8 w-8 rounded-full border-2 border-orange"
+        />
+      )}
+      <svg
+        width="26"
+        height="26"
+        viewBox="0 0 24 24"
+        fill="none"
+        className={cn(
+          '-ml-1 -mt-1 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)] transition-transform duration-150',
+          pressed ? 'scale-90' : 'scale-100'
+        )}
+      >
+        <path
+          d="M5.5 3.2L18.6 12.6L12.1 13.7L9.3 19.7L5.5 3.2Z"
+          fill="#FFFFFF"
+          stroke="#0A0A0A"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  )
+}
 
 export function ShowcaseStage() {
   const { theme } = useTheme()
   const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const gradientRef = useRef<MountedLedgerGradient | null>(null)
+  const themeRef = useRef(theme)
   const [beat, setBeat] = useState<StageBeat>('overview')
   const [inView, setInView] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+
+  useEffect(() => {
+    themeRef.current = theme
+    gradientRef.current?.setParams(
+      theme === 'light' ? LANTERN_PRESET.light : LANTERN_PRESET.dark
+    )
+  }, [theme])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -78,10 +213,14 @@ export function ShowcaseStage() {
     if (!canvas) return
     const handle = mountLedgerGradient(
       canvas,
-      theme === 'light' ? LIGHT_GRADIENT : DARK_GRADIENT
+      themeRef.current === 'light' ? LANTERN_PRESET.light : LANTERN_PRESET.dark
     )
-    return () => handle.unmount()
-  }, [theme])
+    gradientRef.current = handle
+    return () => {
+      handle.unmount()
+      gradientRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -104,15 +243,8 @@ export function ShowcaseStage() {
 
     const tick = (now: number) => {
       const elapsed = (now - start) % LOOP_MS
-      if (elapsed < 3400) {
-        setBeat('overview')
-      } else if (elapsed < 7600) {
-        setBeat('quick-add')
-      } else if (elapsed < 9000) {
-        setBeat('saving')
-      } else {
-        setBeat('payoff')
-      }
+      const next = beatForElapsed(elapsed)
+      setBeat((prev) => (prev === next ? prev : next))
       raf = window.requestAnimationFrame(tick)
     }
 
@@ -123,7 +255,9 @@ export function ShowcaseStage() {
     }
   }, [inView, reducedMotion])
 
-  const sheetOpen = beat === 'quick-add' || beat === 'saving'
+  const sheetOpen =
+    beat === 'quick-add' || beat === 'tap-save' || beat === 'saving'
+  const savedPressed = beat === 'tap-save' || beat === 'saving'
   const updated = beat === 'payoff'
 
   const expensesText = updated ? '₦280,507.20' : '₦272,007.20'
@@ -134,8 +268,8 @@ export function ShowcaseStage() {
     : '₦16,000 remaining · 60%'
   const transportWidth = updated ? '81%' : '60%'
 
-  const activePill: StageBeat =
-    beat === 'saving' ? 'quick-add' : beat
+  const zoomStyle = zoomStyleForBeat(beat, reducedMotion)
+  const cursorState = cursorStyleForBeat(beat)
 
   return (
     <section
@@ -144,57 +278,36 @@ export function ShowcaseStage() {
       aria-label="Interactive Ledger transaction flow walkthrough"
       className="ledger-reveal relative mx-auto w-full max-w-[1100px] px-5 py-16 md:px-10 md:py-24"
     >
-      <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange">
-            10-Second Logging
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-text-primary md:text-4xl">
-            Log one ₦ expense. Watch every total adjust.
-          </h2>
-        </div>
-
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          aria-label="Walkthrough stages"
-        >
-          {STEP_LABELS.map((step) => {
-            const isActive = activePill === step.id
-            return (
-              <span
-                key={step.id}
-                className={cn(
-                  'rounded-full border px-3 py-1 text-xs font-medium tabular-nums transition-colors duration-200',
-                  isActive
-                    ? 'border-orange/50 bg-orange-muted text-orange'
-                    : 'border-border bg-bg-surface text-text-tertiary'
-                )}
-              >
-                {step.label}
-              </span>
-            )
-          })}
-        </div>
+      <div className="mb-8 max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange">
+          10-Second Logging
+        </p>
+        <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-text-primary md:text-4xl">
+          Log one ₦ expense. Watch every total adjust.
+        </h2>
       </div>
 
       <div className="relative overflow-hidden rounded-[14px] border border-border bg-bg-surface p-4 shadow-elevated sm:p-7 md:p-10">
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-85"
+          className="pointer-events-none absolute inset-0 h-full w-full"
         />
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg-base/35 via-transparent to-bg-base/45"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg-base/25 via-transparent to-bg-base/35"
         />
 
-        <div className="relative z-10 mx-auto max-w-[680px]">
-          <div className="relative overflow-hidden rounded-[14px] border border-border-strong bg-bg-base/95 shadow-elevated backdrop-blur-md">
+        <div className="relative z-10 mx-auto max-w-[680px] overflow-hidden rounded-[14px] border border-border-strong bg-bg-base/95 shadow-elevated backdrop-blur-md">
+          <div
+            className="relative transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+            style={zoomStyle}
+          >
             <div className="flex items-center justify-between border-b border-border bg-bg-surface px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-border bg-bg-elevated">
-                  <img
+                  <Image
                     src="/logo.svg"
                     alt=""
                     width={15}
@@ -211,16 +324,6 @@ export function ShowcaseStage() {
                   </p>
                 </div>
               </div>
-
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated px-3 py-1 text-xs font-medium text-text-secondary">
-                <span
-                  className={cn(
-                    'h-1.5 w-1.5 rounded-full transition-colors duration-200',
-                    updated ? 'bg-amber' : 'bg-green'
-                  )}
-                />
-                {updated ? 'Budget threshold alert' : 'On track'}
-              </span>
             </div>
 
             <div className="space-y-4 p-4 sm:p-5">
@@ -424,8 +527,12 @@ export function ShowcaseStage() {
             <div className="pointer-events-none absolute bottom-4 right-4 z-10">
               <span
                 className={cn(
-                  'inline-flex h-11 w-11 items-center justify-center rounded-full bg-orange text-orange-btn-text shadow-[0_6px_18px_rgba(249,115,22,0.38)] transition-transform duration-200',
-                  sheetOpen ? 'scale-90 opacity-0' : 'scale-100 opacity-100'
+                  'inline-flex h-11 w-11 items-center justify-center rounded-full bg-orange text-orange-btn-text shadow-[0_6px_18px_rgba(249,115,22,0.38)] transition-all duration-200',
+                  sheetOpen
+                    ? 'scale-90 opacity-0'
+                    : beat === 'tap-add'
+                      ? 'scale-90 opacity-100 ring-4 ring-orange/35'
+                      : 'scale-100 opacity-100'
                 )}
               >
                 <Plus className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
@@ -434,7 +541,7 @@ export function ShowcaseStage() {
 
             <div
               className={cn(
-                'absolute inset-0 z-20 flex items-end justify-center bg-bg-base/65 p-3 backdrop-blur-[3px] transition-opacity duration-200 sm:items-center sm:p-5',
+                'absolute inset-0 z-20 flex items-center justify-center bg-bg-base/65 p-3 backdrop-blur-[3px] transition-opacity duration-200 sm:p-5',
                 sheetOpen
                   ? 'pointer-events-auto opacity-100'
                   : 'pointer-events-none opacity-0'
@@ -443,7 +550,7 @@ export function ShowcaseStage() {
             >
               <div
                 className={cn(
-                  'w-full max-w-[400px] rounded-[14px] border border-border-strong bg-bg-elevated p-4 shadow-elevated transition-transform duration-300',
+                  'w-full max-w-[400px] rounded-[14px] border border-border-strong bg-bg-surface p-4 shadow-elevated transition-transform duration-300',
                   sheetOpen ? 'translate-y-0' : 'translate-y-6'
                 )}
               >
@@ -462,7 +569,7 @@ export function ShowcaseStage() {
                 </div>
 
                 <div className="mt-3.5 space-y-3">
-                  <div className="rounded-[10px] border border-orange bg-bg-surface px-3.5 py-2.5">
+                  <div className="rounded-[10px] border border-orange bg-bg-elevated px-3.5 py-2.5">
                     <p className="text-[10px] font-medium uppercase tracking-wider text-text-tertiary">
                       Amount (NGN)
                     </p>
@@ -472,14 +579,14 @@ export function ShowcaseStage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="rounded-[10px] border border-border bg-bg-surface px-3 py-2">
+                    <div className="rounded-[10px] border border-border bg-bg-elevated px-3 py-2">
                       <p className="text-[10px] text-text-tertiary">Category</p>
                       <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-azure">
                         <Car className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Transport</span>
                       </p>
                     </div>
-                    <div className="rounded-[10px] border border-border bg-bg-surface px-3 py-2">
+                    <div className="rounded-[10px] border border-border bg-bg-elevated px-3 py-2">
                       <p className="text-[10px] text-text-tertiary">Method</p>
                       <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-text-primary">
                         <CreditCard
@@ -491,7 +598,7 @@ export function ShowcaseStage() {
                     </div>
                   </div>
 
-                  <div className="rounded-[10px] border border-border bg-bg-surface px-3 py-2">
+                  <div className="rounded-[10px] border border-border bg-bg-elevated px-3 py-2">
                     <p className="text-[10px] text-text-tertiary">Note</p>
                     <p className="mt-0.5 text-xs font-medium text-text-primary">
                       Bolt to Victoria Island
@@ -500,15 +607,19 @@ export function ShowcaseStage() {
 
                   <div
                     className={cn(
-                      'flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-sm font-bold transition-colors duration-150',
+                      'flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-sm font-bold transition-all duration-150',
                       beat === 'saving'
                         ? 'bg-green text-orange-btn-text'
-                        : 'bg-orange text-orange-btn-text'
+                        : 'bg-orange text-orange-btn-text',
+                      savedPressed && beat === 'tap-save' && 'scale-[0.97]'
                     )}
                   >
                     {beat === 'saving' ? (
                       <>
-                        <Check className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+                        <Check
+                          className="h-4 w-4 stroke-[2.5]"
+                          aria-hidden="true"
+                        />
                         <span>Saved to Ledger</span>
                       </>
                     ) : (
@@ -518,6 +629,8 @@ export function ShowcaseStage() {
                 </div>
               </div>
             </div>
+
+            {!reducedMotion && <StageCursor {...cursorState} />}
           </div>
         </div>
       </div>
