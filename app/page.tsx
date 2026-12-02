@@ -1,7 +1,7 @@
 import { LandingShell } from '@/components/landing/landing-shell'
 import { AuthShow } from '@/components/landing/auth-show'
 import { PillCta } from '@/components/landing/pill-cta'
-import { HeroSwarmBackground } from '@/components/landing/hero-swarm-background'
+import { SwarmBackground } from '@/components/landing/swarm-background'
 import { HeroDashboardPreview } from '@/components/landing/hero-dashboard-preview'
 import { ShowcaseStage } from '@/components/landing/showcase-stage'
 import { ScrollTiltShowcase } from '@/components/landing/scroll-tilt-showcase'
@@ -32,7 +32,7 @@ export default function Home() {
         className="flex min-h-[100dvh] flex-col bg-bg-base font-sans antialiased text-text-primary selection:bg-orange/30 selection:text-orange"
       >
         <section className="relative flex min-h-[100dvh] items-center overflow-x-clip pt-20 pb-12 md:pt-24 md:pb-16">
-          <HeroSwarmBackground />
+          <SwarmBackground />
 
           <div
             aria-hidden="true"

@@ -85,7 +85,7 @@ function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'pressable min-h-10 flex-1 rounded-lg px-2.5 text-sm font-medium cursor-pointer',
+              'pressable min-h-10 flex-1 rounded-[7px] px-2.5 text-sm font-medium cursor-pointer',
               'transition-[background-color,color,box-shadow] duration-[var(--duration-fast)] [transition-timing-function:var(--ease-smooth)]',
               active
                 ? 'bg-bg-surface text-text-primary shadow-card'

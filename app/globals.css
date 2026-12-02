@@ -10,6 +10,7 @@
   --color-foreground: var(--color-text-primary);
 
   --color-bg-base: var(--color-bg-base);
+  --color-bg-band: var(--color-bg-band);
   --color-bg-surface: var(--color-bg-surface);
   --color-bg-elevated: var(--color-bg-elevated);
   --color-bg-subtle: var(--color-bg-subtle);
@@ -53,6 +54,7 @@
 
 :root {
   --color-bg-base: #0A0A0A;
+  --color-bg-band: #111112;
   --color-bg-surface: #141414;
   --color-bg-elevated: #1C1C1C;
   --color-bg-subtle: #232323;
@@ -143,6 +145,7 @@
 
 [data-theme="light"] {
   --color-bg-base: #F6F6F4;
+  --color-bg-band: #EEEEEA;
   --color-bg-surface: #FFFFFF;
   --color-bg-elevated: #F1F1EC;
   --color-bg-subtle: #E8E8E2;
@@ -481,6 +484,19 @@ body::-webkit-scrollbar-thumb:hover,
   letter-spacing: 0;
 }
 
+.ledger-concentric-shell {
+  border-radius: var(--r-outer, 14px);
+  border-width: var(--r-border, 1px);
+  padding: var(--r-pad, 4px);
+}
+
+.ledger-concentric-inner {
+  border-radius: max(
+    var(--r-own, 4px),
+    calc(var(--r-outer, 14px) - var(--r-border, 1px) - var(--r-pad, 4px))
+  );
+}
+
 .ledger-theme-img-dark,
 .ledger-theme-img-light {
   transition: opacity 260ms var(--ease-smooth);
@@ -504,6 +520,9 @@ body::-webkit-scrollbar-thumb:hover,
 
 .ledger-phone-fan-stage {
   perspective: 1400px;
+  --fan-open: 0;
+  --fan-x: 92px;
+  --fan-y: 16px;
 }
 
 .ledger-phone-fan-rig {
@@ -514,59 +533,84 @@ body::-webkit-scrollbar-thumb:hover,
 .ledger-phone-slot {
   position: absolute;
   transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .ledger-phone-slot--center {
   z-index: 3;
   width: 158px;
-  transform: translate3d(0, 0, 48px);
+  transform:
+    translate3d(
+      0px,
+      calc((1 - var(--fan-open)) * 10px),
+      calc(20px + var(--fan-open) * 28px)
+    )
+    scale(calc(0.96 + var(--fan-open) * 0.04));
 }
 
 .ledger-phone-slot--left {
   z-index: 2;
   width: 136px;
-  transform: translate3d(-92px, 16px, 0px) rotateY(16deg) rotateZ(-6deg);
+  transform:
+    translate3d(
+      calc(var(--fan-x) * -1 * var(--fan-open)),
+      calc(8px + (var(--fan-y) - 8px) * var(--fan-open)),
+      calc(-14px + var(--fan-open) * 14px)
+    )
+    rotateY(calc(16deg * var(--fan-open)))
+    rotateZ(calc(-6deg * var(--fan-open)))
+    scale(calc(0.92 + var(--fan-open) * 0.08));
 }
 
 .ledger-phone-slot--right {
   z-index: 2;
   width: 136px;
-  transform: translate3d(92px, 16px, 0px) rotateY(-16deg) rotateZ(6deg);
+  transform:
+    translate3d(
+      calc(var(--fan-x) * var(--fan-open)),
+      calc(8px + (var(--fan-y) - 8px) * var(--fan-open)),
+      calc(-16px + var(--fan-open) * 16px)
+    )
+    rotateY(calc(-16deg * var(--fan-open)))
+    rotateZ(calc(6deg * var(--fan-open)))
+    scale(calc(0.92 + var(--fan-open) * 0.08));
 }
 
 @media (min-width: 640px) {
+  .ledger-phone-fan-stage {
+    --fan-x: 120px;
+    --fan-y: 20px;
+  }
+
   .ledger-phone-slot--center {
     width: 194px;
   }
 
-  .ledger-phone-slot--left {
-    width: 168px;
-    transform: translate3d(-120px, 20px, 0px) rotateY(16deg) rotateZ(-6deg);
-  }
-
+  .ledger-phone-slot--left,
   .ledger-phone-slot--right {
     width: 168px;
-    transform: translate3d(120px, 20px, 0px) rotateY(-16deg) rotateZ(6deg);
   }
 }
 
 @media (min-width: 1024px) {
+  .ledger-phone-fan-stage {
+    --fan-x: 138px;
+    --fan-y: 24px;
+  }
+
   .ledger-phone-slot--center {
     width: 214px;
   }
 
-  .ledger-phone-slot--left {
-    width: 184px;
-    transform: translate3d(-138px, 24px, 0px) rotateY(16deg) rotateZ(-6deg);
-  }
-
+  .ledger-phone-slot--left,
   .ledger-phone-slot--right {
     width: 184px;
-    transform: translate3d(138px, 24px, 0px) rotateY(-16deg) rotateZ(6deg);
   }
 }
 
 .ledger-phone-slab {
+  --phone-r-outer: 26px;
+  --phone-pad: 5px;
   position: relative;
   transform-style: preserve-3d;
 }
@@ -574,7 +618,7 @@ body::-webkit-scrollbar-thumb:hover,
 .ledger-phone-backplate {
   position: absolute;
   inset: 0;
-  border-radius: 26px;
+  border-radius: var(--phone-r-outer);
   background: var(--phone-backplate-bg);
   border: 1px solid var(--phone-backplate-border);
   transform: translateZ(-6px);
@@ -583,8 +627,8 @@ body::-webkit-scrollbar-thumb:hover,
 
 .ledger-phone-body {
   position: relative;
-  border-radius: 26px;
-  padding: 5px;
+  border-radius: var(--phone-r-outer);
+  padding: var(--phone-pad);
   background: var(--phone-chassis-bg);
   box-shadow: var(--phone-stack-shadow);
   transform: translateZ(0px);
@@ -594,13 +638,13 @@ body::-webkit-scrollbar-thumb:hover,
   position: absolute;
   inset: 0;
   z-index: 2;
-  border-radius: 26px;
+  border-radius: var(--phone-r-outer);
   box-shadow: var(--phone-rim-shadow);
   pointer-events: none;
 }
 
 .ledger-phone-screen {
-  border-radius: 21px;
+  border-radius: calc(var(--phone-r-outer) - var(--phone-pad));
   background-color: var(--color-bg-base);
 }
 
@@ -856,6 +900,10 @@ body::-webkit-scrollbar-thumb:hover,
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+
+  .ledger-phone-fan-stage {
+    --fan-open: 1 !important;
   }
 
   .ledger-tilt-card {

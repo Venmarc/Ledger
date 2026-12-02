@@ -298,7 +298,7 @@ vec3 kindColor(vec2 p, vec2 uv) {
   q.y += (u - 0.5) * shift * 0.35 * sin(idx * 2.3);
 
   vec2 light = flLight(q, h, mode, side);
-  float t = clamp(pow(light.x, 1.15), 0.0, 1.0);
+  float t = clamp(pow(max(light.x, 0.0), 1.15), 0.0, 1.0);
   vec3 col = ramp(t);
   col = labMix(col, paletteColor(u_count - 1), light.y * 0.85);
   vec3 lab = labMix(u_bg, col, smoothstep(0.0, 0.45, t));
@@ -306,7 +306,8 @@ vec3 kindColor(vec2 p, vec2 uv) {
   float seen = clamp(length(lab - u_bg) * 4.0, 0.0, 1.0);
   lab.x *= 1.0 + 0.07 * seen * (fract(sin(idx * 12.9898) * 43758.5453) - 0.5);
   float curve = sin(u * 3.14159265);
-  lab.x += (0.05 * exp(-pow((u - 0.28) / 0.07, 2.0)) - 0.04 * (1.0 - curve)) * mix(0.35, 1.0, seen);
+  float hl = (u - 0.28) / 0.07;
+  lab.x += (0.05 * exp(-(hl * hl)) - 0.04 * (1.0 - curve)) * mix(0.35, 1.0, seen);
   float seamPx = min(u, 1.0 - u) * w * minSide;
   lab.x -= 0.05 * (1.0 - smoothstep(0.0, 1.2, seamPx)) * seen;
   float lightBg = smoothstep(0.55, 0.85, u_bg.x);

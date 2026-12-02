@@ -72,7 +72,7 @@ export function RecentTransactions() {
       ) : null}
 
       {!isLoading && !isError && data && data.length > 0 ? (
-        <ul className="divide-y divide-border/60 rounded-xl border border-border bg-bg-surface px-1">
+        <ul className="divide-y divide-border/60 rounded-xl border border-border bg-bg-surface p-1">
           {data.map((tx) => (
             <li key={tx.id}>
               <TransactionRow

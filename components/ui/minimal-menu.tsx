@@ -137,7 +137,7 @@ export function MinimalMenu<T extends string>({
                     setOpen(false)
                   }}
                   className={cn(
-                    'flex w-full min-h-10 items-center gap-2 rounded-lg px-2.5 text-left text-sm cursor-pointer transition-colors',
+                    'flex w-full min-h-10 items-center gap-2 rounded-[7px] px-2.5 text-left text-sm cursor-pointer transition-colors',
                     isOn
                       ? 'bg-orange-muted text-text-primary'
                       : 'text-text-secondary hover:bg-bg-subtle hover:text-text-primary'

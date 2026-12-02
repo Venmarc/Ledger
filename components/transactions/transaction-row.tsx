@@ -42,7 +42,7 @@ export function TransactionRow({
           : undefined
       }
       className={cn(
-        'group relative flex items-center gap-3 rounded-lg border border-transparent px-2 py-3',
+        'group relative flex items-center gap-3 rounded-[7px] border border-transparent px-2 py-3',
         'transition-[background-color,transform] duration-[var(--duration-fast)] [transition-timing-function:var(--ease-smooth)]',
         onClick &&
           'pressable cursor-pointer hover:bg-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange',

@@ -30,7 +30,7 @@ export function TypeToggle({
       <div
         role="group"
         aria-labelledby="type-toggle-label"
-        className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-bg-subtle p-1"
+        className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-bg-subtle p-1"
       >
         {OPTIONS.map((opt) => {
           const selected = value === opt.value
@@ -42,7 +42,7 @@ export function TypeToggle({
               aria-pressed={selected}
               onClick={() => onChange(opt.value)}
               className={cn(
-                'min-h-11 rounded-md px-3 text-sm font-medium transition-colors duration-150 cursor-pointer',
+                'min-h-11 rounded-[7px] px-3 text-sm font-medium transition-colors duration-150 cursor-pointer',
                 'disabled:opacity-50 disabled:cursor-not-allowed',
                 selected
                   ? opt.value === 'income'

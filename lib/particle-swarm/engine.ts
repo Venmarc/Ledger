@@ -162,13 +162,16 @@ void main(){
   float t2 = smoothstep(uRingRadius - uRingWidth2 * 2., uRingRadius, dist)
            - smoothstep(uRingRadius, uRingRadius + uRingWidth2, dist1);
   float t3 = 1.0 - smoothstep(uRingRadius, uRingRadius + uRingWidth2, dist);
-  t  = pow(t, 2.);
-  t2 = pow(t2, 6.);
+  t  = max(t, 0.0);
+  t2 = max(t2, 0.0);
+  t  = t * t;
+  float t2b = t2 * t2 * t2;
+  t2 = t2b * t2b;
   t += t2 * 5.;
   t += t3 * .4;
   t += snoise(vec3(cur * 30. + vec2(11.4924, 12.9744), time * .5)) * t3 * .5;
-  float nS = snoise(vec3(cur * 2. + vec2(18.4924, 72.9744), time * .5));
-  t += pow((nS + 1.5) * .5, 2.) * .6;
+  float nS = max((snoise(vec3(cur * 2. + vec2(18.4924, 72.9744), time * .5)) + 1.5) * .5, 0.0);
+  t += (nS * nS) * .6;
 
   float n1 = snoise(vec3(cur * 4.  + vec2(88.494, 32.4397),  time * .35));
   float n2 = snoise(vec3(cur * 4.  + vec2(50.904, 120.947),  time * .35));
@@ -179,7 +182,7 @@ void main(){
   disp.x += sin(refPos.x * 20. + time * 4.) * .02 * clamp(dist, 0., 1.);
   disp.y += cos(refPos.y * 20. + time * 3.) * .02 * clamp(dist, 0., 1.);
 
-  pos -= (uRingPos - (cur + disp)) * pow(t2, .375) * uRingDisplacement;
+  pos -= (uRingPos - (cur + disp)) * pow(max(t2, 0.0), .375) * uRingDisplacement;
 
   float scaleDiff = (t - scale) * .2;
   scale += scaleDiff;
@@ -257,7 +260,8 @@ void main(){
   uv = rotate(uv, -angle + noiseAngle * .5);
 
   float h = 0.8;
-  float progress = smoothstep(0., .75, pow(noiseColor, 2.));
+  float nc = clamp(noiseColor, 0.0, 1.0);
+  float progress = smoothstep(0., .75, nc * nc);
   vec3 col = mix(
     mix(uColor1, uColor2, progress / h),
     mix(uColor2, uColor3, (progress - h) / (1.0 - h)),
@@ -361,6 +365,7 @@ export class ParticleSwarm {
       preserveDrawingBuffer: true,
     })
     this.renderer.extensions.get('EXT_color_buffer_float')
+    this.renderer.extensions.get('EXT_color_buffer_half_float')
     this.renderer.setPixelRatio(pr)
     const scale = 0.75
     this.renderer.setSize(w * scale, h * scale, false)
@@ -387,20 +392,48 @@ export class ParticleSwarm {
     const pts = poissonDisc(500, minD, maxD, 20).slice(0, SIZE * SIZE)
     this.count = pts.length
 
-    const data = new Float32Array(SIZE * SIZE * 4)
-    for (let i = 0; i < this.count; i++) {
-      data[i * 4 + 0] = (pts[i][0] - 250) / 250
-      data[i * 4 + 1] = (pts[i][1] - 250) / 250
-      data[i * 4 + 2] = 0
-      data[i * 4 + 3] = 0
+    const isWebGL2 = this.renderer.capabilities.isWebGL2
+    const canRenderFloat = isWebGL2
+      ? this.renderer.extensions.has('EXT_color_buffer_float')
+      : this.renderer.extensions.has('WEBGL_color_buffer_float') &&
+        this.renderer.extensions.has('OES_texture_float')
+    const texType = canRenderFloat ? THREE.FloatType : THREE.HalfFloatType
+
+    if (texType === THREE.FloatType) {
+      const data = new Float32Array(SIZE * SIZE * 4)
+      for (let i = 0; i < this.count; i++) {
+        data[i * 4 + 0] = (pts[i][0] - 250) / 250
+        data[i * 4 + 1] = (pts[i][1] - 250) / 250
+        data[i * 4 + 2] = 0
+        data[i * 4 + 3] = 0
+      }
+      this.posTex = new THREE.DataTexture(
+        data,
+        SIZE,
+        SIZE,
+        THREE.RGBAFormat,
+        THREE.FloatType
+      )
+    } else {
+      const data = new Uint16Array(SIZE * SIZE * 4)
+      for (let i = 0; i < this.count; i++) {
+        data[i * 4 + 0] = THREE.DataUtils.toHalfFloat((pts[i][0] - 250) / 250)
+        data[i * 4 + 1] = THREE.DataUtils.toHalfFloat((pts[i][1] - 250) / 250)
+        data[i * 4 + 2] = 0
+        data[i * 4 + 3] = 0
+      }
+      this.posTex = new THREE.DataTexture(
+        data,
+        SIZE,
+        SIZE,
+        THREE.RGBAFormat,
+        THREE.HalfFloatType
+      )
     }
-    this.posTex = new THREE.DataTexture(
-      data,
-      SIZE,
-      SIZE,
-      THREE.RGBAFormat,
-      THREE.FloatType
-    )
+    this.posTex.minFilter = THREE.NearestFilter
+    this.posTex.magFilter = THREE.NearestFilter
+    this.posTex.wrapS = THREE.ClampToEdgeWrapping
+    this.posTex.wrapT = THREE.ClampToEdgeWrapping
     this.posTex.needsUpdate = true
     this.refTex = this.posTex.clone()
     this.refTex.needsUpdate = true
@@ -412,7 +445,7 @@ export class ParticleSwarm {
         minFilter: THREE.NearestFilter,
         magFilter: THREE.NearestFilter,
         format: THREE.RGBAFormat,
-        type: THREE.FloatType,
+        type: texType,
         depthBuffer: false,
         stencilBuffer: false,
       })

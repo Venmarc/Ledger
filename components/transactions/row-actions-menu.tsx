@@ -46,7 +46,7 @@ export function RowActionsMenu({
       ref={menuRef}
       role="menu"
       className={cn(
-        'fixed z-[60] min-w-[160px] rounded-xl border border-border bg-bg-elevated py-1 shadow-lg'
+        'fixed z-[60] min-w-[160px] rounded-xl border border-border bg-bg-elevated p-1 shadow-lg'
       )}
       style={{
         top: Math.min(anchor.y, window.innerHeight - 120),
@@ -56,7 +56,7 @@ export function RowActionsMenu({
       <button
         type="button"
         role="menuitem"
-        className="flex w-full min-h-11 items-center px-3 text-left text-sm font-medium text-text-primary hover:bg-bg-subtle cursor-pointer"
+        className="flex w-full min-h-11 items-center rounded-[7px] px-3 text-left text-sm font-medium text-text-primary hover:bg-bg-subtle cursor-pointer"
         onClick={() => {
           setEditingId(transaction.id)
           onClose()
@@ -67,7 +67,7 @@ export function RowActionsMenu({
       <button
         type="button"
         role="menuitem"
-        className="flex w-full min-h-11 items-center px-3 text-left text-sm font-medium text-red hover:bg-red-muted cursor-pointer"
+        className="flex w-full min-h-11 items-center rounded-[7px] px-3 text-left text-sm font-medium text-red hover:bg-red-muted cursor-pointer"
         onClick={() => {
           onDeleteRequest(transaction)
           onClose()

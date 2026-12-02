@@ -34,30 +34,6 @@ export function ProgressiveHeader() {
       <div className="relative z-10 mx-auto flex h-16 w-full max-w-[1160px] items-center justify-between px-5 md:px-10">
         <Logo showText size={32} />
 
-        <nav
-          aria-label="Landing sections"
-          className="hidden items-center gap-2 md:flex"
-        >
-          <a
-            href="#showcase"
-            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
-          >
-            Walkthrough
-          </a>
-          <a
-            href="#features"
-            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
-          >
-            Analytics &amp; Import
-          </a>
-          <a
-            href="#footer"
-            className="inline-flex min-h-[40px] items-center rounded-full px-3.5 text-sm font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
-          >
-            Info
-          </a>
-        </nav>
-
         <div className="flex items-center gap-2.5 md:gap-3">
           <ThemeToggle />
 

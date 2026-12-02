@@ -289,7 +289,7 @@ export function CategoryBreakdownSection({
         <div
           role="tablist"
           aria-label="Grouping"
-          className="inline-flex shrink-0 rounded-[10px] border border-border bg-bg-elevated p-0.5"
+          className="inline-flex shrink-0 rounded-[12px] border border-border bg-bg-elevated p-[3px]"
         >
           {(['day', 'week'] as const).map((unit) => (
             <button

@@ -21,12 +21,6 @@ export function LenvalFooter() {
         </div>
 
         <div className="ledger-reveal mt-10 flex items-start gap-14">
-          <div className="pt-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-text-tertiary">
-              Explore
-            </span>
-          </div>
-
           <nav
             aria-label="Footer navigation"
             className="flex flex-col items-start gap-1"
@@ -62,27 +56,27 @@ export function LenvalFooter() {
           </nav>
         </div>
 
-        <div className="mt-16 flex items-center justify-between border-t border-border pt-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-          <span>&copy;2026 LEDGER</span>
-          <span>OPEN SOURCE</span>
-          <span>BUILT BY VENMARC</span>
+        <div className="mt-14 flex items-center justify-between text-xs font-medium text-text-tertiary">
+          <span>&copy; 2026 Ledger</span>
+          <span>Open source personal finance</span>
+          <span>Built by Venmarc</span>
         </div>
       </div>
 
-      <div className="px-5 pb-8 pt-10 md:hidden">
+      <div className="px-5 pb-10 pt-12 md:hidden">
         <nav
           aria-label="Mobile footer navigation"
-          className="flex flex-col items-start gap-1"
+          className="flex flex-col items-start gap-0.5"
         >
           <a
             href="#top"
-            className="font-display text-2xl font-medium leading-snug tracking-tight text-text-tertiary"
+            className="inline-flex min-h-[40px] items-center font-display text-[26px] font-medium leading-tight tracking-tight text-text-tertiary transition-colors duration-150 hover:text-text-primary"
           >
             Home
           </a>
           <Link
             href="/sign-in"
-            className="ledger-footer-link font-display text-2xl font-medium leading-snug tracking-tight text-text-primary"
+            className="ledger-footer-link inline-flex min-h-[40px] items-center font-display text-[26px] font-medium leading-tight tracking-tight text-text-primary"
           >
             Sign In
           </Link>
@@ -90,7 +84,7 @@ export function LenvalFooter() {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ledger-footer-link font-display text-2xl font-medium leading-snug tracking-tight text-text-primary"
+            className="ledger-footer-link inline-flex min-h-[40px] items-center font-display text-[26px] font-medium leading-tight tracking-tight text-text-primary"
           >
             GitHub
           </a>
@@ -98,7 +92,7 @@ export function LenvalFooter() {
             href={PORTFOLIO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="ledger-footer-link font-display text-2xl font-medium leading-snug tracking-tight text-text-primary"
+            className="ledger-footer-link inline-flex min-h-[40px] items-center font-display text-[26px] font-medium leading-tight tracking-tight text-text-primary"
           >
             Portfolio
           </a>
@@ -113,15 +107,9 @@ export function LenvalFooter() {
           ))}
         </div>
 
-        <div className="mt-6 space-y-3 border-t border-border pt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-          <div className="leading-relaxed">
-            <p>&copy;2026 LEDGER</p>
-            <p className="text-text-tertiary">OPEN SOURCE PERSONAL FINANCE</p>
-          </div>
-          <div className="flex items-center justify-between pt-1">
-            <span>NGN-FIRST</span>
-            <span>BUILT BY VENMARC</span>
-          </div>
+        <div className="mt-6 flex items-center justify-between text-xs font-medium text-text-tertiary">
+          <span>&copy; 2026 Ledger</span>
+          <span>Built by Venmarc</span>
         </div>
       </div>
     </footer>

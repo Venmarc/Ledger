@@ -14,7 +14,10 @@ const SWARM_ALPHA: Record<'dark' | 'light', number> = {
   light: 0.64,
 }
 
-export function AntigravitySwarmBg() {
+const TAP_SLOP_PX = 12
+const TOUCH_LINGER_MS = 2200
+
+export function SwarmBg() {
   const { theme } = useTheme()
   const wrapperRef = useRef<HTMLDivElement | null>(null)
   const hostRef = useRef<HTMLDivElement | null>(null)
@@ -64,6 +67,16 @@ export function AntigravitySwarmBg() {
 
     swarmRef.current = swarm
     let inView = true
+    let touchStart: { x: number; y: number } | null = null
+    let touchDragged = false
+    let touchTimer: number | null = null
+
+    const clearTouchTimer = () => {
+      if (touchTimer !== null) {
+        window.clearTimeout(touchTimer)
+        touchTimer = null
+      }
+    }
 
     const syncRunning = () => {
       if (reducedMotion) {
@@ -95,12 +108,12 @@ export function AntigravitySwarmBg() {
     const onVisibility = () => syncRunning()
     document.addEventListener('visibilitychange', onVisibility)
 
-    const onMove = (e: PointerEvent) => {
+    const setFromClient = (clientX: number, clientY: number) => {
       if (!inView) return
       const r = host.getBoundingClientRect()
       if (!r.width || !r.height) return
-      const nx = ((e.clientX - r.left) / r.width) * 2 - 1
-      const ny = -(((e.clientY - r.top) / r.height) * 2 - 1)
+      const nx = ((clientX - r.left) / r.width) * 2 - 1
+      const ny = -(((clientY - r.top) / r.height) * 2 - 1)
       if (nx < -1.15 || nx > 1.15 || ny < -1.15 || ny > 1.15) {
         swarm.clearPointer()
         return
@@ -108,30 +121,74 @@ export function AntigravitySwarmBg() {
       swarm.setPointer(nx, ny)
     }
 
-    const onClear = () => swarm.clearPointer()
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-
-    if (fine) {
-      window.addEventListener('pointermove', onMove, { passive: true })
-      document.documentElement.addEventListener('pointerleave', onClear, {
-        passive: true,
-      })
-    } else {
-      window.addEventListener('pointerdown', onMove, { passive: true })
-      window.addEventListener('pointermove', onMove, { passive: true })
-      window.addEventListener('pointerup', onClear, { passive: true })
-      window.addEventListener('pointercancel', onClear, { passive: true })
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return
+      clearTouchTimer()
+      touchStart = { x: e.clientX, y: e.clientY }
+      touchDragged = false
+      setFromClient(e.clientX, e.clientY)
     }
 
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') {
+        setFromClient(e.clientX, e.clientY)
+        return
+      }
+      if (!touchStart || touchDragged) return
+      if (
+        Math.hypot(e.clientX - touchStart.x, e.clientY - touchStart.y) >
+        TAP_SLOP_PX
+      ) {
+        touchDragged = true
+        clearTouchTimer()
+        swarm.clearPointer()
+      }
+    }
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return
+      if (!touchDragged && touchStart) {
+        setFromClient(e.clientX, e.clientY)
+        clearTouchTimer()
+        touchTimer = window.setTimeout(() => {
+          touchTimer = null
+          swarm.clearPointer()
+        }, TOUCH_LINGER_MS)
+      }
+      touchStart = null
+    }
+
+    const onPointerCancel = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return
+      touchDragged = true
+      touchStart = null
+      clearTouchTimer()
+      swarm.clearPointer()
+    }
+
+    const onMouseLeave = () => {
+      clearTouchTimer()
+      swarm.clearPointer()
+    }
+
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerup', onPointerUp, { passive: true })
+    window.addEventListener('pointercancel', onPointerCancel, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onMouseLeave, {
+      passive: true,
+    })
+
     return () => {
+      clearTouchTimer()
       io.disconnect()
       ro.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('pointermove', onMove)
-      document.documentElement.removeEventListener('pointerleave', onClear)
-      window.removeEventListener('pointerdown', onMove)
-      window.removeEventListener('pointerup', onClear)
-      window.removeEventListener('pointercancel', onClear)
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerCancel)
+      document.documentElement.removeEventListener('pointerleave', onMouseLeave)
       swarm.dispose()
       swarmRef.current = null
     }
