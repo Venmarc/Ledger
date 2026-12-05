@@ -58,3 +58,17 @@
 
 - feat(analytics): replace breakdown chart with tactile stacked bars (762e268)
 
+## 2026-11-27
+
+- wip: landing rebuild, docs reorganization, and mobile captures (e27fa97)
+
+
+## 2026-11-28
+
+- feat(landing): port swarm & lantern shaders, 3D phone fan, and UI polish (602fa62)
+
+
+## 2026-12-02
+
+- feat(landing): finalize motion, real tablet showcase, concentric radii, and asset cleanup (a2de556)
+
